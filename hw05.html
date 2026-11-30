@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作業 5 YouTuber 影片標題的文字探勘｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=ffd5af7f">
+
+</head><body data-page="hw05" data-mode="hw" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程或作業"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw" class=on>作業</a></nav><label for="unitSelect">選擇作業</label><select id="unitSelect" aria-label="選擇作業"><option value="hw01.html">作業 1　空氣品質資料整理與咖啡店會員分析</option><option value="hw02.html">作業 2　廣告點擊與集點公仔模擬</option><option value="hw03.html">作業 3　飯店訂房取消預測與客群分析</option><option value="hw04.html">作業 4　財務指標的主成分分析</option><option value="hw05.html" selected>作業 5　YouTuber 影片標題的文字探勘</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>作業</span><span class="sep">›</span><span>作業 5</span></nav><header class="ch-head"><p class=eyebrow>作業 5</p><h1>YouTuber 影片標題的文字探勘</h1><p class="ch-meta"><span>4 節</span><span>閱讀約 20 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（4 節）</summary><ol><li><a href="#s1-1"><span>1.1</span>讀入資料並選擇 YouTuber</a></li><li><a href="#s1-2"><span>1.2</span>文字清理與斷詞</a></li><li><a href="#s1-3"><span>1.3</span>文字雲</a></li><li><a href="#s1-4"><span>1.4</span>詞頻分析：劉沛的用字習慣</a></li></ol></details></header>
+<div class="ch-intro"><p>作業 5 用六位 YouTuber 的旅遊影片標題（簡介描述），任選一位做中文文字探勘：清理文字、<span class="gl" tabindex="0" role="button" data-g="斷詞">斷詞</span>、畫文字雲，再用詞頻分析這位 YouTuber 下標題的用字習慣。這裡選的是影片數最多的 <strong>the劉沛</strong>（99 支影片，詞頻比較穩定）；想換人，只要改 1.1 的 <code>filter()</code> 那一行，並依 1.2 的方法檢查要加的自訂詞與<span class="gl" tabindex="0" role="button" data-g="停用詞">停用詞</span>。用到的課堂內容：</p>
+<ul>
+<li>讀檔與篩選：<code>read_csv()</code>、<code>filter()</code>、<code>count()</code>（<a href="ch02.html#s2-2">第 2 章 2.2</a>）</li>
+<li>斷詞：reticulate + jieba、<code>jieba$add_word()</code>、自訂函數 <code>cut_words()</code>（<a href="ch12.html#s12-2">第 12 章 12.2</a>、<a href="ch12.html#s12-3">12.3</a>）</li>
+<li>清理：<code>str_detect()</code>、<code>str_replace_all()</code>、停用詞表與 <code>%in%</code>（<a href="ch12.html#s12-4">第 12 章 12.4</a>）</li>
+<li>文字雲：<code>wordcloud2()</code>（<a href="ch12.html#s12-5">第 12 章 12.5</a>）</li>
+<li>詞頻圖：<code>ggplot()</code> + <code>geom_col()</code>（<a href="ch05.html#s5-3">第 5 章 5.3</a>）</li>
+</ul>
+<p>每一題的結構：題目 → 程式與輸出 → 列點說明在做什麼 → 「可直接貼到作業」的段落文字（按「複製這段」就能貼進 Word）。程式碼和文字中的函數名稱都有虛線底線，點下去會跳到課堂講解那個<span class="gl" tabindex="0" role="button" data-g="函數">函數</span>的地方。</p>
+<p>資料檔：<a href="data/hw05/ytvideo.csv">ytvideo.csv</a>、<a href="data/hw05/停用詞-繁體中文.txt">停用詞-繁體中文.txt</a>（課堂用的停用詞表）。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">tidyverse</span><span class="p">)</span>
+<span class="nf">library</span><span class="p">(</span><span class="n">reticulate</span><span class="p">)</span>
+<span class="nf">library</span><span class="p">(</span><span class="n">wordcloud2</span><span class="p">)</span>
+</code></pre></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">use_virtualenv</span><span class="p">(</span><span class="s">"r-jieba"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">   </span><span class="c1"># 課堂建立的 Python 環境（第 12 章 12.2）</span>
+<span class="n">jieba</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">import</span><span class="p">(</span><span class="s">"jieba"</span><span class="p">)</span>
+</code></pre></div></div><section class="sec" id="s1-1" data-label="1.1 讀入資料並選擇 YouTuber"><h2><span class="num">1.1</span>讀入資料並選擇 YouTuber</h2><details class="refbox" open><summary>對應課程內容（4 處）</summary><ul><li><a href="ch01.html#s1-8-2">第 1 章 1.8・讀 CSV：read.csv()</a>（read_csv）</li><li><a href="ch01.html#s1-6-2">第 1 章 1.6・拿到資料先檢查</a>（dim、nrow、head）</li><li><a href="ch02.html#s2-2-6">第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()</a>（count）</li><li><a href="ch02.html#s2-2-1">第 2 章 2.2・filter()：依條件挑列</a>（filter）</li></ul></details><div class="box task"><span class="tag">題目</span><p>Youtuber 旅遊影片資料集：蒐集了展榮展瑞、蔡阿嘎、Joeman、阿倫、MaoMao、劉沛的相關旅遊影片。yt：該影片來自哪位 Youtuber；title：該影片的簡介描述。請任選一位 Youtuber，針對他的影片簡介描述進行文字清理，利用上課所學的文字探勘方式，畫出文字雲，並進行詞頻分析，了解同一個 Youtuber 使用字詞的習慣。</p></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">yt</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-8-2" title="課程：第 1 章 1.8・讀 CSV：read.csv()"><span class="nf">read_csv</span></a><span class="p">(</span><span class="s">"ytvideo.csv"</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">dim</span></a><span class="p">(</span><span class="n">yt</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 314   2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><a class="fnref" href="ch02.html#s2-2-6" title="課程：第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()"><span class="nf">count</span></a><span class="p">(</span><span class="n">yt</span><span class="p">,</span><span class="w"> </span><span class="n">yt</span><span class="p">,</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">       </span><span class="c1"># 每位 YouTuber 有幾支影片</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 6 × 2
+##   yt                          n
+##   &lt;chr&gt;                   &lt;int&gt;
+## 1 the劉沛                    99
+## 2 Joeman                     57
+## 3 Alan Channel / 阿倫頻道    50
+## 4 MaoMao TV                  48
+## 5 蔡阿嘎                     47
+## 6 展榮展瑞 K.R Bros          13</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">liu</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">yt</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="n">yt</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"the劉沛"</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">nrow</span></a><span class="p">(</span><span class="n">liu</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 99</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">head</span></a><span class="p">(</span><span class="n">liu</span><span class="o">$</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="m">8</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;劉沛跟美根意見分歧？肚子餓千萬不要看！美國州烤肉評分！【劉沛踹踹看】&quot;           
+## [2] &quot;我們租車結果免費大升級？！公路旅行的超大折扣！【劉沛 VLOG】&quot;                    
+## [3] &quot;經濟艙的座位為什麼可以那麼寬大？免費升級！【劉沛 VLOG】&quot;                        
+## [4] &quot;整個城市都在玩寶可夢！在芝加哥跟超多美國人一起團體戰！【劉沛 寶可夢³ 37】&quot;      
+## [5] &quot;第一次去同性戀的裸體沙灘！最後一天在舊金山！Ft. 阿滴英文【劉沛 VLOG】&quot;          
+## [6] &quot;跟Google創辦人一起看最高機密的未來科技！我們太幸運了！Ft. 阿滴英文【劉沛 VLOG】&quot;
+## [7] &quot;外國陌生人誠實評價我們的長相，我們到底帥不帥？！Ft. 阿滴英文【劉沛 VLOG】&quot;      
+## [8] &quot;原來當Google員工有這麼多好處！你一定沒看過的谷歌導覽！【劉沛 VLOG】&quot;</code></pre>
+<p>說明：</p>
+<ul>
+<li><code>count(yt, yt, sort = TRUE)</code> 看每位 YouTuber 有幾支影片：the劉沛 99 支最多，展榮展瑞只有 13 支。</li>
+<li><strong>為什麼選影片最多的人</strong>：詞頻是「次數」，影片太少時每個詞都只出現一兩次，看不出習慣；99 支影片的標題比較能看出重複使用的詞。</li>
+<li><strong>先看幾筆原始標題</strong>：清理之前一定要先看資料長什麼樣子，才知道要清什麼。可以看到劉沛的標題有幾個固定特徵：<ul>
+<li>大多數結尾都有 <code>【劉沛 VLOG】</code> 這類頻道標籤（約 79% 的標題含有【…劉沛…】）；</li>
+<li>大量使用 <code>！</code>、<code>？！</code>、<code>?!</code> 等標點，還有表情符號（😭、😱）；</li>
+<li>中英夾雜（Google、Vlog、Ft.）。</li>
+</ul>
+</li>
+</ul>
+<div class="box paste"><span class="tag">可直接貼到作業</span><button class="copy" type="button">複製這段</button><div class="ptext"><p>資料集共有 314 支影片，以 count() 計算各 YouTuber 的影片數後，我選擇影片數最多的 the劉沛（99 支），影片數較多時詞頻較能反映重複使用的字詞習慣。以 filter() 取出劉沛的影片後，先檢視原始標題，發現有幾個固定特徵：1. 約 79% 的標題含有「【劉沛 VLOG】」這類頻道標籤。2. 大量使用「！」「？！」等標點與表情符號。3. 標題中英夾雜，例如 Google、Vlog、Ft.。這些特徵決定了後續文字清理的方式。</p></div></div></section><section class="sec" id="s1-2" data-label="1.2 文字清理與斷詞"><h2><span class="num">1.2</span>文字清理與斷詞</h2><details class="refbox" open><summary>對應課程內容（10 處）</summary><ul><li><a href="ch03.html#s3-1-1">第 3 章 3.1・函數的三個部分</a>（function）</li><li><a href="ch03.html#s3-6-1">第 3 章 3.6・for：已知要重複幾次</a>（for）</li><li><a href="ch02.html#s2-2-3">第 2 章 2.2・mutate()：新增欄位</a>（mutate）</li><li><a href="ch03.html#s3-2-2">第 3 章 3.2・回傳多個結果：用 list 打包</a>（list）</li><li><a href="ch02.html#s2-2-2">第 2 章 2.2・select()：挑欄</a>（select）</li><li><a href="ch01.html#s1-6-2">第 1 章 1.6・拿到資料先檢查</a>（nrow、head）</li><li><a href="ch01.html#s1-2-2">第 1 章 1.2・用索引取出元素 [ ]</a>（length）</li><li><a href="ch02.html#s2-2-1">第 2 章 2.2・filter()：依條件挑列</a>（filter）</li><li><a href="ch01.html#s1-2-6">第 1 章 1.2・集合運算與 %in%</a>（%in%）</li><li><a href="ch02.html#s2-2-6">第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()</a>（count）</li></ul></details><div class="box task"><span class="tag">題目</span><p>針對他的影片簡介描述進行文字清理。</p></div>
+<p><strong>第一步：自訂詞</strong>。jieba 的詞典沒有人名、地名與這個頻道的專有名詞，先看一次沒加自訂詞的斷詞結果：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">cut_words</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><a class="fnref" href="ch03.html#s3-1-1" title="課程：第 3 章 3.1・函數的三個部分"><span class="kr">function</span></a><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nf">unlist</span><span class="p">(</span><span class="nf">iterate</span><span class="p">(</span><span class="n">jieba</span><span class="o">$</span><span class="nf">cut</span><span class="p">(</span><span class="n">text</span><span class="p">)))</span>
+<span class="p">}</span>
+
+<span class="nf">cut_words</span><span class="p">(</span><span class="s">"要成為卡比獸就要喝美國的珍珠奶茶?!"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] &quot;要成&quot;     &quot;為&quot;       &quot;卡比&quot;     &quot;獸&quot;       &quot;就要&quot;     &quot;喝美國&quot;  
+##  [7] &quot;的&quot;       &quot;珍珠奶茶&quot; &quot;?&quot;        &quot;!&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">cut_words</span><span class="p">(</span><span class="s">"外國陌生人誠實評價我們的長相 Ft. 阿滴英文"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] &quot;外國&quot;   &quot;陌生人&quot; &quot;誠實&quot;   &quot;評價&quot;   &quot;我們&quot;   &quot;的&quot;     &quot;長&quot;    
+##  [8] &quot;相&quot;     &quot; &quot;      &quot;Ft&quot;     &quot;.&quot;      &quot; &quot;      &quot;阿滴&quot;   &quot;英文&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">cut_words</span><span class="p">(</span><span class="s">"在布達佩斯找到國際巨星拍過MV的場地！【遊沛歐洲10】"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] &quot;在&quot;   &quot;布達&quot; &quot;佩斯&quot; &quot;找到&quot; &quot;國際&quot; &quot;巨星&quot; &quot;拍過&quot; &quot;MV&quot;   &quot;的&quot;  
+## [10] &quot;場地&quot; &quot;！&quot;   &quot;【&quot;   &quot;遊沛&quot; &quot;歐洲&quot; &quot;10&quot;   &quot;】&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">my_words</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"劉沛"</span><span class="p">,</span><span class="w"> </span><span class="s">"美根"</span><span class="p">,</span><span class="w"> </span><span class="s">"劉爸"</span><span class="p">,</span><span class="w"> </span><span class="s">"劉媽"</span><span class="p">,</span><span class="w"> </span><span class="s">"寶可夢"</span><span class="p">,</span><span class="w"> </span><span class="s">"卡比獸"</span><span class="p">,</span><span class="w"> </span><span class="s">"皮卡丘"</span><span class="p">,</span>
+<span class="w">              </span><span class="s">"阿滴英文"</span><span class="p">,</span><span class="w"> </span><span class="s">"謙桑"</span><span class="p">,</span><span class="w"> </span><span class="s">"笑波子"</span><span class="p">,</span><span class="w"> </span><span class="s">"珍珠奶茶"</span><span class="p">,</span><span class="w"> </span><span class="s">"遊沛"</span><span class="p">,</span>
+<span class="w">              </span><span class="s">"拉斯維加斯"</span><span class="p">,</span><span class="w"> </span><span class="s">"布達佩斯"</span><span class="p">,</span><span class="w"> </span><span class="s">"聖托里尼"</span><span class="p">,</span><span class="w"> </span><span class="s">"愛丁堡"</span><span class="p">,</span><span class="w"> </span><span class="s">"輕井澤"</span><span class="p">)</span>
+<a class="fnref" href="ch03.html#s3-6-1" title="課程：第 3 章 3.6・for：已知要重複幾次"><span class="kr">for</span></a><span class="w"> </span><span class="p">(</span><span class="n">w</span><span class="w"> </span><span class="kr">in</span><span class="w"> </span><span class="n">my_words</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">jieba</span><span class="o">$</span><span class="nf">add_word</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="nf">cut_words</span><span class="p">(</span><span class="s">"要成為卡比獸就要喝美國的珍珠奶茶?!"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;要成&quot;     &quot;為&quot;       &quot;卡比獸&quot;   &quot;就要&quot;     &quot;喝美國&quot;   &quot;的&quot;      
+## [7] &quot;珍珠奶茶&quot; &quot;?&quot;        &quot;!&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">cut_words</span><span class="p">(</span><span class="s">"外國陌生人誠實評價我們的長相 Ft. 阿滴英文"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] &quot;外國&quot;     &quot;陌生人&quot;   &quot;誠實&quot;     &quot;評價&quot;     &quot;我們&quot;     &quot;的&quot;      
+##  [7] &quot;長&quot;       &quot;相&quot;       &quot; &quot;        &quot;Ft&quot;       &quot;.&quot;        &quot; &quot;       
+## [13] &quot;阿滴英文&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">cut_words</span><span class="p">(</span><span class="s">"在布達佩斯找到國際巨星拍過MV的場地！【遊沛歐洲10】"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] &quot;在&quot;       &quot;布達佩斯&quot; &quot;找到&quot;     &quot;國際&quot;     &quot;巨星&quot;     &quot;拍過&quot;    
+##  [7] &quot;MV&quot;       &quot;的&quot;       &quot;場地&quot;     &quot;！&quot;       &quot;【&quot;       &quot;遊沛&quot;    
+## [13] &quot;歐洲&quot;     &quot;10&quot;       &quot;】&quot;</code></pre>
+<p><strong>第二步：斷詞</strong>。每一支影片的標題都斷詞，保留它是第幾支影片：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">liu_words</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">liu</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-3" title="課程：第 2 章 2.2・mutate()：新增欄位"><span class="nf">mutate</span></a><span class="p">(</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">row_number</span><span class="p">())</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">rowwise</span><span class="p">()</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-3" title="課程：第 2 章 2.2・mutate()：新增欄位"><span class="nf">mutate</span></a><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch03.html#s3-2-2" title="課程：第 3 章 3.2・回傳多個結果：用 list 打包"><span class="nf">list</span></a><span class="p">(</span><span class="nf">cut_words</span><span class="p">(</span><span class="n">title</span><span class="p">)))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">ungroup</span><span class="p">()</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">unnest</span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-2" title="課程：第 2 章 2.2・select()：挑欄"><span class="nf">select</span></a><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">word</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">nrow</span></a><span class="p">(</span><span class="n">liu_words</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1757</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">head</span></a><span class="p">(</span><span class="n">liu_words</span><span class="p">,</span><span class="w"> </span><span class="m">12</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 2
+##       id word  
+##    &lt;int&gt; &lt;chr&gt; 
+##  1     1 劉沛  
+##  2     1 跟    
+##  3     1 美根  
+##  4     1 意見  
+##  5     1 分歧  
+##  6     1 ？    
+##  7     1 肚子  
+##  8     1 餓千萬
+##  9     1 不要  
+## 10     1 看    
+## 11     1 ！    
+## 12     1 美國州</code></pre>
+<p><strong>第三步：清理</strong>。拿掉空白、標點、符號、數字與停用詞，英文一律轉成小寫：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">stop_words_raw</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">readLines</span><span class="p">(</span><span class="s">"停用詞-繁體中文.txt"</span><span class="p">,</span><span class="w"> </span><span class="n">encoding</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"UTF-8"</span><span class="p">,</span><span class="w"> </span><span class="n">warn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">)</span>
+<span class="n">extra_stopwords</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"劉沛"</span><span class="p">,</span><span class="w"> </span><span class="s">"vlog"</span><span class="p">,</span><span class="w"> </span><span class="s">"ft"</span><span class="p">,</span><span class="w"> </span><span class="s">"遊沛"</span><span class="p">,</span><span class="w">   </span><span class="c1"># 頻道標籤與合作標記，每支影片都有</span>
+<span class="w">                     </span><span class="s">"居然"</span><span class="p">,</span><span class="w"> </span><span class="s">"真的"</span><span class="p">,</span><span class="w"> </span><span class="s">"一起"</span><span class="p">)</span><span class="w">          </span><span class="c1"># 先看結果再決定，見下方說明</span>
+<span class="n">stop_words</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="n">stop_words_raw</span><span class="p">,</span><span class="w"> </span><span class="n">extra_stopwords</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-2-2" title="課程：第 1 章 1.2・用索引取出元素 [ ]"><span class="nf">length</span></a><span class="p">(</span><span class="n">stop_words</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1216</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">liu_clean</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">liu_words</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-3" title="課程：第 2 章 2.2・mutate()：新增欄位"><span class="nf">mutate</span></a><span class="p">(</span><span class="n">word</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">str_trim</span><span class="p">(</span><span class="nf">tolower</span><span class="p">(</span><span class="n">word</span><span class="p">)))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w">                  </span><span class="c1"># 英文轉小寫、去掉前後空白</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="o">!</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="s">"^\\s*$"</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w">                     </span><span class="c1"># 移除空白</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="o">!</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="s">"^[[:punct:][:symbol:]]+$"</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w">   </span><span class="c1"># 移除標點、符號、表情符號</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="o">!</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="s">"^[0-9]+$"</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w">                   </span><span class="c1"># 移除純數字（集數、#25）</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="nf">nchar</span><span class="p">(</span><span class="n">word</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w">                                </span><span class="c1"># 移除單字（我、了、的）</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-1" title="課程：第 2 章 2.2・filter()：依條件挑列"><span class="nf">filter</span></a><span class="p">(</span><span class="o">!</span><span class="n">word</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-6" title="課程：第 1 章 1.2・集合運算與 %in%"><span class="o">%in%</span></a><span class="w"> </span><span class="n">stop_words</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">nrow</span></a><span class="p">(</span><span class="n">liu_clean</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 555</code></pre>
+<p>說明：</p>
+<ul>
+<li><strong>為什麼先加自訂詞</strong>：沒加之前，「卡比獸」被切成「卡比／獸」，「阿滴英文」被切成「阿滴／英文」，「布達佩斯」被切成「布達／佩斯」；斷錯的詞在詞頻表裡會變成兩個沒有意義的字。<code>jieba$add_word()</code> 把人名與合作對象（阿滴英文、笑波子）、地名（布達佩斯、拉斯維加斯、聖托里尼）與寶可夢角色（卡比獸）加入詞典，之後就會整詞切出。「美根」「寶可夢」這些詞目前的詞典已經認得，一起列進去是保險：換一台電腦、詞典版本不同時也不會被切壞。自訂詞是<strong>看過斷詞結果</strong>才決定的：先斷一次，找出被切壞的詞，再加進清單。</li>
+<li><strong>為什麼用 <code>rowwise()</code> + <a class="fnref" href="ch03.html#s3-2-2" title="課程：第 3 章 3.2・回傳多個結果：用 list 打包"><code>list()</code></a> + <code>unnest()</code></strong>：每個標題斷出的詞數不一樣，先用 <a class="fnref" href="ch03.html#s3-2-2" title="課程：第 3 章 3.2・回傳多個結果：用 list 打包"><code>list()</code></a> 存成一格一個<span class="gl" tabindex="0" role="button" data-g="向量">向量</span>，再 <code>unnest()</code> 攤成「一個詞一列」的 tidy text 表格，之後才能用 <a class="fnref" href="ch02.html#s2-2-6" title="課程：第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()"><code>count()</code></a> 算詞頻；保留 <code>id</code> 是為了之後能算「幾支影片用到這個詞」。</li>
+<li><strong>為什麼英文轉小寫</strong>：標題裡同時有 Vlog、VLOG，不轉小寫會被當成兩個詞分開計算。</li>
+<li><strong>為什麼移除標點、數字、單字</strong>：<ul>
+<li>斷詞後 1757 個詞中，有 460 個是純標點或符號（<code>！</code>、<code>？</code>、<code>【</code>、😭）；<code>[:symbol:]</code> 讓表情符號也一起被拿掉。</li>
+<li>數字多是集數（<code>#25</code>、<code>日本#3</code>），不是用字習慣。</li>
+<li>單字詞多半是「的」「我」「了」（原始斷詞中「的」出現 59 次、「我」20 次），沒有內容。</li>
+</ul>
+</li>
+<li><strong>為什麼增加這些停用詞</strong>：<ul>
+<li>「劉沛」「vlog」「ft」「遊沛」是頻道標籤（<code>【劉沛 VLOG】</code>、<code>【遊沛歐洲 1】</code>）與合作標記（Ft. 阿滴英文），幾乎每支影片都有，不刪的話文字雲最大的字會是頻道名稱，看不出內容。</li>
+<li>「居然」「一起」「真的」是語氣與連接用詞，但「居然」出現 11 次，本身就是劉沛的標題習慣，所以<strong>先從詞頻表刪掉</strong>、改在 1.4 用「幾支影片的標題用到」單獨分析，避免它佔據文字雲的中心。</li>
+</ul>
+</li>
+<li>清理後剩 555 個詞。</li>
+</ul>
+<div class="box paste"><span class="tag">可直接貼到作業</span><button class="copy" type="button">複製這段</button><div class="ptext"><p>文字清理與斷詞分為三個步驟。1. 自訂詞：先以 reticulate 呼叫 Python 的 jieba 斷詞，發現「卡比獸」會被切成「卡比」與「獸」，「阿滴英文」「布達佩斯」「拉斯維加斯」等合作對象與地名也會被拆開，因此用 jieba$add_word() 加入人名、合作對象、地名與寶可夢角色等自訂詞，讓這些詞能被完整切出。2. 斷詞：以 rowwise() 與自訂函數 cut_words() 對每支影片的標題斷詞，再用 unnest() 展開成一個詞一列的表格，共得到 1757 個詞。3. 清理：先以 tolower() 將英文轉為小寫，避免 Vlog 與 VLOG 被當成不同的詞，再以 str_detect() 移除空白、標點、符號與表情符號（共 460 個），以及集數等純數字與單一字的詞，最後以 %in% 刪除停用詞。停用詞除了課堂提供的繁體中文停用詞表，另外加入「劉沛」「vlog」「ft」「遊沛」，因為這些是幾乎每支影片都有的頻道標籤與合作標記，不刪除的話文字雲會被頻道名稱佔據；「居然」雖然也是語氣詞，但它出現 11 次，本身就是劉沛下標題的習慣，因此先從詞頻表移除，再於詞頻分析中單獨討論。清理後剩下 555 個詞。</p></div></div></section><section class="sec" id="s1-3" data-label="1.3 文字雲"><h2><span class="num">1.3</span>文字雲</h2><details class="refbox" open><summary>對應課程內容（3 處）</summary><ul><li><a href="ch02.html#s2-2-6">第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()</a>（count）</li><li><a href="ch01.html#s1-6-2">第 1 章 1.6・拿到資料先檢查</a>（nrow、head）</li><li><a href="ch02.html#s2-2-5">第 2 章 2.2・summarise() 與 group_by()：先分組、再彙總</a>（n）</li></ul></details><div class="box task"><span class="tag">題目</span><p>利用上課所學的文字探勘方式，畫出文字雲。</p></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">freq</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">liu_clean</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><a class="fnref" href="ch02.html#s2-2-6" title="課程：第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()"><span class="nf">count</span></a><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">nrow</span></a><span class="p">(</span><span class="n">freq</span><span class="p">)</span><span class="w">              </span><span class="c1"># 共有幾個不同的詞</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 402</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">head</span></a><span class="p">(</span><span class="n">freq</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 20 × 2
+##    word         n
+##    &lt;chr&gt;    &lt;int&gt;
+##  1 歐洲        17
+##  2 日本        12
+##  3 寶可夢       9
+##  4 美國         9
+##  5 美根         9
+##  6 第一次       7
+##  7 滑雪         5
+##  8 香港         5
+##  9 google       4
+## 10 免費         4
+## 11 台灣         4
+## 12 啤酒         4
+## 13 婚禮         4
+## 14 阿滴英文     4
+## 15 韓國         4
+## 16 一定         3
+## 17 世界         3
+## 18 兩個         3
+## 19 出國         3
+## 20 小心         3</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">wordcloud2</span><span class="p">(</span><span class="n">freq</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span>
+</code></pre></div>
+<iframe class="widget" src="assets/fig/hw05-liu.html" style="width:100%;height:380px;border:1px solid #ddd;border-radius:8px" loading="lazy"></iframe>
+
+<p>說明：</p>
+<ul>
+<li><code>count(word, sort = TRUE)</code> 算每個詞出現幾次並由大到小排，輸出剛好是 <code>word</code>、<a class="fnref" href="ch02.html#s2-2-5" title="課程：第 2 章 2.2・summarise() 與 group_by()：先分組、再彙總"><code>n</code></a> 兩欄，可以直接丟給 <code>wordcloud2()</code>：第一欄是詞，第二欄是次數，次數越多字越大。</li>
+<li>網頁上的文字雲是互動的，滑鼠移到詞上會顯示次數；在 RStudio 執行 <code>wordcloud2(freq)</code> 會顯示在 Viewer，可以 Export 存成圖片貼進作業。</li>
+<li>結果：清理後共有 402 個不同的詞，最大的字是「歐洲」、「日本」、「寶可夢」、「美國」、「美根」。</li>
+</ul>
+<div class="box paste"><span class="tag">可直接貼到作業</span><button class="copy" type="button">複製這段</button><div class="ptext"><p>以 count() 計算清理後每個詞出現的次數並由大到小排序，共有 402 個不同的詞，再以 wordcloud2() 畫出文字雲，出現次數越多的詞字體越大。文字雲中最明顯的詞為「歐洲」（17 次）、「日本」（12 次）、「寶可夢」（9 次）、「美國」（9 次）、「美根」（9 次）。</p></div></div></section><section class="sec" id="s1-4" data-label="1.4 詞頻分析：劉沛的用字習慣"><h2><span class="num">1.4</span>詞頻分析：劉沛的用字習慣</h2><details class="refbox" open><summary>對應課程內容（10 處）</summary><ul><li><a href="ch01.html#s1-6-2">第 1 章 1.6・拿到資料先檢查</a>（head）</li><li><a href="ch05.html#s5-3-1">第 5 章 5.3・散佈圖：把第三個變數放進顏色和形狀</a>（ggplot、aes）</li><li><a href="ch05.html#s5-3-4">第 5 章 5.3・折線圖、並排長條圖與圖例文字</a>（geom_col、labs）</li><li><a href="ch05.html#s5-6-5">第 5 章 5.6・顧客總消費排序</a>（coord_flip）</li><li><a href="ch02.html#s2-2-3">第 2 章 2.2・mutate()：新增欄位</a>（mutate）</li><li><a href="ch01.html#s1-2-6">第 1 章 1.2・集合運算與 %in%</a>（%in%）</li><li><a href="ch02.html#s2-2-6">第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()</a>（count）</li><li><a href="ch02.html#s2-2-5">第 2 章 2.2・summarise() 與 group_by()：先分組、再彙總</a>（summarise）</li><li><a href="ch01.html#s1-2-5">第 1 章 1.2・常用的摘要函數</a>（mean）</li><li><a href="ch01.html#s1-1-5">第 1 章 1.1・函數與說明文件</a>（round）</li></ul></details><div class="box task"><span class="tag">題目</span><p>進行詞頻分析，了解同一個 Youtuber 使用字詞的習慣。</p></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">freq</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch01.html#s1-6-2" title="課程：第 1 章 1.6・拿到資料先檢查"><span class="nf">head</span></a><span class="p">(</span><span class="m">15</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch05.html#s5-3-1" title="課程：第 5 章 5.3・散佈圖：把第三個變數放進顏色和形狀"><span class="nf">ggplot</span></a><span class="p">(</span><a class="fnref" href="ch05.html#s5-3-1" title="課程：第 5 章 5.3・散佈圖：把第三個變數放進顏色和形狀"><span class="nf">aes</span></a><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">reorder</span><span class="p">(</span><span class="n">word</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><a class="fnref" href="ch05.html#s5-3-4" title="課程：第 5 章 5.3・折線圖、並排長條圖與圖例文字"><span class="nf">geom_col</span></a><span class="p">(</span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"steelblue"</span><span class="p">)</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><a class="fnref" href="ch05.html#s5-6-5" title="課程：第 5 章 5.6・顧客總消費排序"><span class="nf">coord_flip</span></a><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><a class="fnref" href="ch05.html#s5-3-4" title="課程：第 5 章 5.3・折線圖、並排長條圖與圖例文字"><span class="nf">labs</span></a><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"出現次數"</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"the劉沛 影片標題前 15 名詞頻"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/hw05-unnamed-chunk-17-1.png" target="_blank"><img src="assets/fig/hw05-unnamed-chunk-17-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p>詞頻依意義分類，看他最常寫哪一類的詞：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">place</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"美國"</span><span class="p">,</span><span class="w"> </span><span class="s">"日本"</span><span class="p">,</span><span class="w"> </span><span class="s">"歐洲"</span><span class="p">,</span><span class="w"> </span><span class="s">"香港"</span><span class="p">,</span><span class="w"> </span><span class="s">"韓國"</span><span class="p">,</span><span class="w"> </span><span class="s">"台灣"</span><span class="p">,</span><span class="w"> </span><span class="s">"舊金山"</span><span class="p">,</span><span class="w"> </span><span class="s">"夏威夷"</span><span class="p">,</span><span class="w"> </span><span class="s">"芝加哥"</span><span class="p">,</span>
+<span class="w">            </span><span class="s">"倫敦"</span><span class="p">,</span><span class="w"> </span><span class="s">"西班牙"</span><span class="p">,</span><span class="w"> </span><span class="s">"義大利"</span><span class="p">,</span><span class="w"> </span><span class="s">"布達佩斯"</span><span class="p">,</span><span class="w"> </span><span class="s">"德國"</span><span class="p">,</span><span class="w"> </span><span class="s">"新加坡"</span><span class="p">,</span><span class="w"> </span><span class="s">"馬來西亞"</span><span class="p">,</span><span class="w"> </span><span class="s">"拉斯維加斯"</span><span class="p">,</span>
+<span class="w">            </span><span class="s">"希臘"</span><span class="p">,</span><span class="w"> </span><span class="s">"雅典"</span><span class="p">,</span><span class="w"> </span><span class="s">"蘇格蘭"</span><span class="p">,</span><span class="w"> </span><span class="s">"愛丁堡"</span><span class="p">,</span><span class="w"> </span><span class="s">"愛爾蘭"</span><span class="p">,</span><span class="w"> </span><span class="s">"匈牙利"</span><span class="p">,</span><span class="w"> </span><span class="s">"布拉格"</span><span class="p">,</span><span class="w"> </span><span class="s">"維也納"</span><span class="p">,</span><span class="w"> </span><span class="s">"東京"</span><span class="p">,</span>
+<span class="w">            </span><span class="s">"橫濱"</span><span class="p">,</span><span class="w"> </span><span class="s">"輕井澤"</span><span class="p">,</span><span class="w"> </span><span class="s">"墨西哥"</span><span class="p">,</span><span class="w"> </span><span class="s">"聖托里尼"</span><span class="p">,</span><span class="w"> </span><span class="s">"矽谷"</span><span class="p">,</span><span class="w"> </span><span class="s">"la"</span><span class="p">,</span><span class="w"> </span><span class="s">"vegas"</span><span class="p">)</span>
+<span class="n">person</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"美根"</span><span class="p">,</span><span class="w"> </span><span class="s">"劉爸"</span><span class="p">,</span><span class="w"> </span><span class="s">"劉媽"</span><span class="p">,</span><span class="w"> </span><span class="s">"阿滴英文"</span><span class="p">,</span><span class="w"> </span><span class="s">"謙桑"</span><span class="p">,</span><span class="w"> </span><span class="s">"笑波子"</span><span class="p">,</span><span class="w"> </span><span class="s">"秀秀"</span><span class="p">,</span><span class="w"> </span><span class="s">"我弟"</span><span class="p">)</span>
+<span class="n">first</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"第一次"</span><span class="p">,</span><span class="w"> </span><span class="s">"初次"</span><span class="p">,</span><span class="w"> </span><span class="s">"人生"</span><span class="p">,</span><span class="w"> </span><span class="s">"體驗"</span><span class="p">,</span><span class="w"> </span><span class="s">"沒看過"</span><span class="p">,</span><span class="w"> </span><span class="s">"看過"</span><span class="p">)</span>
+<span class="n">liu_clean</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-3" title="課程：第 2 章 2.2・mutate()：新增欄位"><span class="nf">mutate</span></a><span class="p">(</span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">case_when</span><span class="p">(</span><span class="n">word</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-6" title="課程：第 1 章 1.2・集合運算與 %in%"><span class="o">%in%</span></a><span class="w"> </span><span class="n">place</span><span class="w">  </span><span class="o">~</span><span class="w"> </span><span class="s">"地點"</span><span class="p">,</span>
+<span class="w">                          </span><span class="n">word</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-6" title="課程：第 1 章 1.2・集合運算與 %in%"><span class="o">%in%</span></a><span class="w"> </span><span class="n">person</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s">"人物"</span><span class="p">,</span>
+<span class="w">                          </span><span class="n">word</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-6" title="課程：第 1 章 1.2・集合運算與 %in%"><span class="o">%in%</span></a><span class="w"> </span><span class="n">first</span><span class="w">  </span><span class="o">~</span><span class="w"> </span><span class="s">"第一次／體驗"</span><span class="p">,</span>
+<span class="w">                          </span><span class="kc">TRUE</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s">"其他"</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-6" title="課程：第 2 章 2.2・計數與抽樣：count()、tally()、sample_n()"><span class="nf">count</span></a><span class="p">(</span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 2
+##   type             n
+##   &lt;chr&gt;        &lt;int&gt;
+## 1 其他           440
+## 2 地點            76
+## 3 人物            24
+## 4 第一次／體驗    15</code></pre>
+<p>標題的語氣：每支影片的標題有沒有用到這些詞或標點（同一支影片用很多次只算一次）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">habit</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">liu</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><a class="fnref" href="ch02.html#s2-2-5" title="課程：第 2 章 2.2・summarise() 與 group_by()：先分組、再彙總"><span class="nf">summarise</span></a><span class="p">(</span><span class="n">`驚嘆號`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"[!！]"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`問號`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"[?？]"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`問號加驚嘆號`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"[?？][!！]|[!！][?？]"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`居然`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"居然"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`第一次`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"第一次"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`免費`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"免費"</span><span class="p">)),</span>
+<span class="w">            </span><span class="n">`表情符號`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><a class="fnref" href="ch01.html#s1-2-5" title="課程：第 1 章 1.2・常用的摘要函數"><span class="nf">mean</span></a><span class="p">(</span><span class="nf">str_detect</span><span class="p">(</span><span class="n">title</span><span class="p">,</span><span class="w"> </span><span class="s">"[\\x{1F300}-\\x{1FAFF}]"</span><span class="p">)))</span>
+<a class="fnref" href="ch01.html#s1-1-5" title="課程：第 1 章 1.1・函數與說明文件"><span class="nf">round</span></a><span class="p">(</span><span class="n">habit</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">)</span><span class="w">        </span><span class="c1"># 百分比</span>
+</code></pre></div>
+<pre class="out"><code>##   驚嘆號 問號 問號加驚嘆號 居然 第一次 免費 表情符號
+## 1   87.9 49.5         36.4 11.1    7.1  5.1      7.1</code></pre>
+<p>說明：</p>
+<ul>
+<li><strong>詞頻<span class="gl" tabindex="0" role="button" data-g="長條圖">長條圖</span></strong>：<code>head(15)</code> 取前 15 名，<code>reorder(word, n)</code> 讓長條依次數排序，<a class="fnref" href="ch05.html#s5-6-5" title="課程：第 5 章 5.6・顧客總消費排序"><code>coord_flip()</code></a> 轉成橫向讓中文詞好讀。</li>
+<li><strong>為什麼要把詞分類</strong>：單看前幾名只知道「哪些詞多」，分成地點、人物、第一次／體驗等類別，才能說出「他習慣在標題寫什麼」。</li>
+<li><strong>為什麼另外用 <code>str_detect()</code> 算「幾支影片用到」</strong>：「！」「？！」和「居然」在清理時被拿掉了，但它們正是標題語氣的習慣；直接在原始標題上判斷每支影片有沒有用到，算出比例，不會因為某支影片連用好幾次而被放大。</li>
+<li>結果：清理後的 555 個詞中，地點詞 76 個、人物 24 個、第一次／體驗 15 個；地點以「歐洲」、「日本」、「美國」、「香港」、「台灣」、「韓國」 最多。標題語氣方面，88% 的標題有驚嘆號、49% 有問號、36% 用了「？！」這種連用，11% 用了「居然」。</li>
+</ul>
+<div class="box paste"><span class="tag">可直接貼到作業</span><button class="copy" type="button">複製這段</button><div class="ptext"><p>以 ggplot() 與 geom_col() 畫出前 15 名的詞頻長條圖，並將詞分為地點、人物與「第一次／體驗」等類別，再以 str_detect() 計算原始標題中使用特定標點與詞的影片比例，觀察劉沛使用字詞的習慣。1. 以地點為主軸：清理後的 555 個詞中有 76 個是地點，最常出現的是「歐洲」（17 次）、「日本」（12 次）、「美國」（9 次）、「香港」（5 次）、「台灣」（4 次）、「韓國」（4 次），顯示他的旅遊影片以美國、日本與歐洲為主，常在標題直接寫出去了哪裡。2. 常出現固定人物：「美根」出現 9 次，合作對象阿滴英文（4 次）、謙桑以及家人劉爸、劉媽也會出現在標題，顯示他的影片除了景點，也強調和誰一起旅行。3. 強調新奇與第一次：「第一次」出現 7 次，也常用「免費」（5% 的標題）、「稀有」「不可思議」等詞，標題重點放在一般人沒有經歷過的體驗。4. 誇張、驚訝的語氣：88% 的標題有驚嘆號、49% 有問號，其中 36% 使用「？！」連用，11% 的標題有「居然」，常以問句製造懸念，例如「居然回不了台灣了？！」。整體而言，劉沛的標題習慣是「地點加上意外或第一次的經歷」，並搭配驚嘆號與問號吸引觀眾點閱。</p></div></div></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="hw04.html"><small>← 上一份</small>作業 4　財務指標的主成分分析</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=69280221"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>
