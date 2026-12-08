@@ -252,18 +252,18 @@
 <span class="n">net_ig</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_data_frame</span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">edge_list</span><span class="p">,</span><span class="w"> </span><span class="n">vertices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">node_list</span><span class="p">,</span><span class="w"> </span><span class="n">directed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">  </span><span class="c1"># 從資料框</span>
 <span class="n">net_ig</span>
 </code></pre></div>
-<pre class="out"><code>## IGRAPH 74e79f1 DNW- 5 6 -- 
+<pre class="out"><code>## IGRAPH e090cb6 DNW- 5 6 -- 
 ## + attr: name (v/c), label (v/c), weight (e/n)
-## + edges from 74e79f1 (vertex names):
+## + edges from e090cb6 (vertex names):
 ## [1] 1-&gt;2 1-&gt;3 2-&gt;3 2-&gt;4 3-&gt;2 5-&gt;3</code></pre>
 <p><code>graph_from_data_frame(d = 邊的資料框, vertices = 節點的資料框)</code> 是最實用的方法：邊<span class="gl" tabindex="0" role="button" data-g="資料框">資料框</span>的前兩欄是起點、終點，其他欄自動成為邊的屬性（這裡的 weight）；節點資料框的第一欄是 id，其他欄成為節點屬性。</p>
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">V</span><span class="p">(</span><span class="n">net_ig</span><span class="p">)</span><span class="w">                 </span><span class="c1"># 所有節點</span>
 </code></pre></div>
-<pre class="out"><code>## + 5/5 vertices, named, from 74e79f1:
+<pre class="out"><code>## + 5/5 vertices, named, from e090cb6:
 ## [1] 1 2 3 4 5</code></pre>
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">E</span><span class="p">(</span><span class="n">net_ig</span><span class="p">)</span><span class="w">                 </span><span class="c1"># 所有邊</span>
 </code></pre></div>
-<pre class="out"><code>## + 6/6 edges from 74e79f1 (vertex names):
+<pre class="out"><code>## + 6/6 edges from e090cb6 (vertex names):
 ## [1] 1-&gt;2 1-&gt;3 2-&gt;3 2-&gt;4 3-&gt;2 5-&gt;3</code></pre>
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">E</span><span class="p">(</span><span class="n">net_ig</span><span class="p">)</span><span class="o">$</span><span class="n">weight</span><span class="w">          </span><span class="c1"># 邊的權重</span>
 </code></pre></div>
@@ -518,9 +518,9 @@
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">g</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_data_frame</span><span class="p">(</span><span class="n">edge2</span><span class="p">,</span><span class="w"> </span><span class="n">directed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
 <span class="n">g</span>
 </code></pre></div>
-<pre class="out"><code>## IGRAPH cdedc2d DNW- 69 66 -- 
+<pre class="out"><code>## IGRAPH 97292a0 DNW- 69 66 -- 
 ## + attr: name (v/c), weight (e/n)
-## + edges from cdedc2d (vertex names):
+## + edges from 97292a0 (vertex names):
 ##  [1] Drkate     -&gt;AsahiBeer   Joey818    -&gt;AsahiBeer  
 ##  [3] Leoncheng  -&gt;AsahiBeer   a240daniel -&gt;AsahiBeer  
 ##  [5] asdzxc1662 -&gt;AsahiBeer   cc02040326 -&gt;AsahiBeer  
@@ -743,7 +743,7 @@
 <nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ch12.html"><small>← 上一章</small>第 12 章　中文文字探勘</a><a class="next" href="ch14.html"><small>下一章 →</small>第 14 章　A/B 測試</a></nav></main>
 <footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/search.js?v=69280221"></script>
-<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/search.js?v=80c4a30c"></script>
+<script src="assets/glossary.js?v=ddd38f4f"></script>
 <script src="assets/site.js?v=484e1572"></script>
 </body></html>

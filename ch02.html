@@ -10,7 +10,7 @@
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
 <div class="pickers"><nav class="mode" aria-label="切換課程或作業"><a href="ch01.html" data-mode="course" class=on>課程</a><a href="hw01.html" data-mode="hw">作業</a></nav><label for="unitSelect">選擇單元</label><select id="unitSelect" aria-label="選擇單元"><option value="index.html">首頁：課程介紹與使用說明</option><option value="exam.html">工具：測驗模式</option><option value="notes.html">工具：我的重點與筆記</option><option value="ch01.html">第 1 章　R 基礎與資料處理</option><option value="ch02.html" selected>第 2 章　資料轉換與整理：tidyverse</option><option value="ch03.html">第 3 章　自訂函數與流程控制</option><option value="ch04.html">第 4 章　機率分配</option><option value="ch05.html">第 5 章　視覺化與探索式資料分析</option><option value="ch06.html">第 6 章　迴歸分析</option><option value="ch07.html">第 7 章　廣義線性模型 GLM</option><option value="ch08.html">第 8 章　訓練集、測試集與重抽樣</option><option value="ch09.html">第 9 章　非監督式學習：分群</option><option value="ch10.html">第 10 章　監督式學習：分類</option><option value="ch11.html">第 11 章　維度縮減：PCA 與 SPCA</option><option value="ch12.html">第 12 章　中文文字探勘</option><option value="ch13.html">第 13 章　社群網路分析</option><option value="ch14.html">第 14 章　A/B 測試</option><option value="ch15.html">第 15 章　資料分析總覽</option></select></div></header>
-<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>課程筆記</span><span class="sep">›</span><span>第 2 章</span></nav><header class="ch-head"><p class=eyebrow>第 2 章</p><h1>資料轉換與整理：tidyverse</h1><p class="ch-meta"><span>7 節</span><span>Concept Check 27 題</span><span>閱讀約 63 分鐘</span></p><details class="ch-toc"><summary>本章目錄（7 節）</summary><ol><li><a href="#s2-1"><span>2.1</span>管線運算子 %&gt;%</a></li><li><a href="#s2-2"><span>2.2</span>dplyr 的基本動詞</a></li><li><a href="#s2-3"><span>2.3</span>清理一份真實資料：carsale 範例</a></li><li><a href="#s2-4"><span>2.4</span>tidyr：整齊資料與重塑</a></li><li><a href="#s2-5"><span>2.5</span>合併資料表：join</a></li><li><a href="#s2-6"><span>2.6</span>綜合演練：nycflights13 航班資料</a></li><li><a href="#s2-7"><span>2.7</span>本章小結</a></li></ol></details></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>課程筆記</span><span class="sep">›</span><span>第 2 章</span></nav><header class="ch-head"><p class=eyebrow>第 2 章</p><h1>資料轉換與整理：tidyverse</h1><p class="ch-meta"><span>8 節</span><span>Concept Check 31 題</span><span>閱讀約 82 分鐘</span></p><details class="ch-toc"><summary>本章目錄（8 節）</summary><ol><li><a href="#s2-1"><span>2.1</span>管線運算子 %&gt;%</a></li><li><a href="#s2-2"><span>2.2</span>dplyr 的基本動詞</a></li><li><a href="#s2-3"><span>2.3</span>清理一份真實資料：carsale 範例</a></li><li><a href="#s2-4"><span>2.4</span>tidyr：整齊資料與重塑</a></li><li><a href="#s2-5"><span>2.5</span>合併資料表：join</a></li><li><a href="#s2-6"><span>2.6</span>綜合演練：nycflights13 航班資料</a></li><li><a href="#s2-7"><span>2.7</span>助教課補充（10/8）：dplyr 與 tidyr 重點</a></li><li><a href="#s2-8"><span>2.8</span>本章小結</a></li></ol></details></header>
 <div class="ch-intro"><p>做分析時，大部分時間其實花在「把資料整理成能分析的樣子」：挑出需要的列和欄、算出新變數、分組計算、把表格轉成正確的形狀、把好幾張表合在一起。<strong>tidyverse</strong> 是一組設計理念一致的<span class="gl" tabindex="0" role="button" data-g="套件">套件</span>，專門處理這些事。這一章學兩個核心套件：<strong>dplyr</strong>（操作資料）和 <strong>tidyr</strong>（重塑資料）。</p>
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">tidyverse</span><span class="p">)</span><span class="w">   </span><span class="c1"># 一次載入 ggplot2、dplyr、tidyr、readr、purrr、tibble 等</span>
 </code></pre></div>
@@ -862,7 +862,338 @@ b. Create a new variable <code>total_sales</code> by summing the values of two n
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">flights</span><span class="w"> </span><span class="o">%&gt;%</span>
 <span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">avg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">arr_delay</span><span class="p">,</span><span class="w"> </span><span class="n">na.rm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
 <span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">carrier</span><span class="p">)</span>
-</code></pre></div></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>summarise()</code> cannot be used on a tibble with many rows</span></li><li data-k="B"><b>(B)</b><span>It groups after summarising, so carrier no longer exists</span></li><li data-k="C"><b>(C)</b><span><code>na.rm</code> cannot be used inside <code>summarise()</code> with pipes</span></li><li data-k="D"><b>(D)</b><span>Nothing is wrong; it correctly returns one average per carrier</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>這段程式哪裡有問題？</p></div><div class="ans"><strong>答案 (B)</strong><p>It groups after summarising, so carrier no longer exists</p></div><div class="why"><p class="sh">解析</p><p>管線照順序執行：先 <code>summarise()</code> 已經把整份資料彙總成一個平均（只剩一欄 avg），之後再 <code>group_by(carrier)</code> 會出錯，因為 carrier 欄已經不存在了。要先 <code>group_by()</code> 再 <code>summarise()</code>。</p></div></div></article><article class="q" id="q-s2-6-4" data-label="2.6 綜合演練：nycflights13 航班資料 Q4"><div class="q-meta"><h4><a href="#q-s2-6-4">Q4</a></h4><span class="q-kind">填空｜中</span><span class="q-title">每組筆數</span></div><div class="q-text"><p>To count the number of flights for each <code>carrier</code> and sort from most to least, write <code>flights %&gt;% ________(carrier, sort = TRUE)</code>.</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>計算每家航空公司的航班數並由多到少排序，用哪個函數？</p></div><div class="ans"><strong>答案</strong><code>count</code></div><div class="why"><p class="sh">解析</p><p><code>count(x)</code> 是 <code>group_by(x) %&gt;% summarise(n = n())</code> 的簡寫，<code>sort = TRUE</code> 依 n 由大到小排。</p></div></div></article></section></section><section class="sec" id="s2-7" data-label="2.7 本章小結"><h2><span class="num">2.7</span>本章小結</h2><ul>
+</code></pre></div></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>summarise()</code> cannot be used on a tibble with many rows</span></li><li data-k="B"><b>(B)</b><span>It groups after summarising, so carrier no longer exists</span></li><li data-k="C"><b>(C)</b><span><code>na.rm</code> cannot be used inside <code>summarise()</code> with pipes</span></li><li data-k="D"><b>(D)</b><span>Nothing is wrong; it correctly returns one average per carrier</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>這段程式哪裡有問題？</p></div><div class="ans"><strong>答案 (B)</strong><p>It groups after summarising, so carrier no longer exists</p></div><div class="why"><p class="sh">解析</p><p>管線照順序執行：先 <code>summarise()</code> 已經把整份資料彙總成一個平均（只剩一欄 avg），之後再 <code>group_by(carrier)</code> 會出錯，因為 carrier 欄已經不存在了。要先 <code>group_by()</code> 再 <code>summarise()</code>。</p></div></div></article><article class="q" id="q-s2-6-4" data-label="2.6 綜合演練：nycflights13 航班資料 Q4"><div class="q-meta"><h4><a href="#q-s2-6-4">Q4</a></h4><span class="q-kind">填空｜中</span><span class="q-title">每組筆數</span></div><div class="q-text"><p>To count the number of flights for each <code>carrier</code> and sort from most to least, write <code>flights %&gt;% ________(carrier, sort = TRUE)</code>.</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>計算每家航空公司的航班數並由多到少排序，用哪個函數？</p></div><div class="ans"><strong>答案</strong><code>count</code></div><div class="why"><p class="sh">解析</p><p><code>count(x)</code> 是 <code>group_by(x) %&gt;% summarise(n = n())</code> 的簡寫，<code>sort = TRUE</code> 依 n 由大到小排。</p></div></div></article></section></section><section class="sec" id="s2-7" data-label="2.7 助教課補充（10/8）：dplyr 與 tidyr 重點"><h2><span class="num">2.7</span>助教課補充（10/8）：dplyr 與 tidyr 重點</h2><p>第 5 週助教課把 2.2 到 <a class="xref" href="#s2-4">2.4 節</a>的動詞再整理一次，用一份 12 筆的小型汽車資料示範（助教講義用 carsale 資料，筆記用助教課當場建立的版本，數字好算、每一步都看得到結果）。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">tibble</span><span class="p">(</span>
+<span class="w">  </span><span class="n">maker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span>
+<span class="w">            </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">),</span>
+<span class="w">  </span><span class="n">year</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">2020</span><span class="p">,</span><span class="w"> </span><span class="m">2022</span><span class="p">,</span><span class="w"> </span><span class="m">2024</span><span class="p">,</span><span class="w"> </span><span class="m">2019</span><span class="p">,</span><span class="w"> </span><span class="m">2021</span><span class="p">,</span><span class="w"> </span><span class="m">2023</span><span class="p">,</span>
+<span class="w">            </span><span class="m">2020</span><span class="p">,</span><span class="w"> </span><span class="m">2022</span><span class="p">,</span><span class="w"> </span><span class="m">2024</span><span class="p">,</span><span class="w"> </span><span class="m">2021</span><span class="p">,</span><span class="w"> </span><span class="m">2023</span><span class="p">,</span><span class="w"> </span><span class="m">2025</span><span class="p">),</span>
+<span class="w">  </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">18000</span><span class="p">,</span><span class="w"> </span><span class="m">22000</span><span class="p">,</span><span class="w"> </span><span class="m">28000</span><span class="p">,</span><span class="w"> </span><span class="m">17000</span><span class="p">,</span><span class="w"> </span><span class="m">21000</span><span class="p">,</span><span class="w"> </span><span class="m">26000</span><span class="p">,</span>
+<span class="w">            </span><span class="m">35000</span><span class="p">,</span><span class="w"> </span><span class="m">42000</span><span class="p">,</span><span class="w"> </span><span class="m">50000</span><span class="p">,</span><span class="w"> </span><span class="m">38000</span><span class="p">,</span><span class="w"> </span><span class="m">45000</span><span class="p">,</span><span class="w"> </span><span class="m">55000</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">mydata</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 3
+##    maker   year price
+##    &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;
+##  1 toyota  2020 18000
+##  2 toyota  2022 22000
+##  3 toyota  2024 28000
+##  4 honda   2019 17000
+##  5 honda   2021 21000
+##  6 honda   2023 26000
+##  7 bmw     2020 35000
+##  8 bmw     2022 42000
+##  9 bmw     2024 50000
+## 10 tesla   2021 38000
+## 11 tesla   2023 45000
+## 12 tesla   2025 55000</code></pre>
+<table>
+<thead>
+<tr>
+<th>tidyverse 套件</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dplyr</td>
+<td>資料篩選、轉換、摘要</td>
+</tr>
+<tr>
+<td>tidyr</td>
+<td>整理資料結構</td>
+</tr>
+<tr>
+<td>ggplot2</td>
+<td>資料視覺化</td>
+</tr>
+<tr>
+<td>readr</td>
+<td>讀取資料</td>
+</tr>
+<tr>
+<td>purrr</td>
+<td>重複套用函數</td>
+</tr>
+<tr>
+<td>tibble</td>
+<td>比較現代的 data frame</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s2-7-1">六個動詞，一次一個</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span><span class="n">maker</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"toyota"</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">20000</span><span class="p">)</span><span class="w">   </span><span class="c1"># 挑列：Toyota 且至少 2 萬</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 2 × 3
+##   maker   year price
+##   &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;
+## 1 toyota  2022 22000
+## 2 toyota  2024 28000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span><span class="w">              </span><span class="c1"># 挑欄</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 2
+##   maker  price
+##   &lt;chr&gt;  &lt;dbl&gt;
+## 1 toyota 18000
+## 2 toyota 22000
+## 3 toyota 28000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="n">price_k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">1000</span><span class="p">,</span><span class="w">                </span><span class="c1"># 新增欄：千元</span>
+<span class="w">                  </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2026</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span><span class="w">         </span><span class="c1"># 車齡</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 5
+##   maker   year price price_k   age
+##   &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;
+## 1 toyota  2020 18000      18     6
+## 2 toyota  2022 22000      22     4
+## 3 toyota  2024 28000      28     2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">arrange</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="nf">desc</span><span class="p">(</span><span class="n">price</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">4</span><span class="p">)</span><span class="w">       </span><span class="c1"># 先依品牌、同品牌價格由高到低</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 3
+##   maker  year price
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 bmw    2024 50000
+## 2 bmw    2022 42000
+## 3 bmw    2020 35000
+## 4 honda  2023 26000</code></pre>
+<p>數字從哪來：<code>price_k</code> 的 <strong>1000</strong> 把元換成千元（18000 → 18）；<code>age</code> 的 <strong>2026</strong> 是現在的年份，2026 － 2020 ＝ 6 年。</p>
+<p><strong>分組與摘要</strong>：<code>group_by()</code> 自己不會改變數字，只是在資料上標記「之後每組各做一次」；真正算出結果的是後面的 <code>summarise()</code>。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">maker</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span>
+<span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w">                 </span><span class="c1"># 每組幾筆</span>
+<span class="w">    </span><span class="n">mean_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">price</span><span class="p">),</span>
+<span class="w">    </span><span class="n">min_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="n">price</span><span class="p">),</span>
+<span class="w">    </span><span class="n">max_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+<span class="w">  </span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 5
+##   maker      n mean_price min_price max_price
+##   &lt;chr&gt;  &lt;int&gt;      &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+## 1 bmw        3     42333.     35000     50000
+## 2 honda      3     21333.     17000     26000
+## 3 tesla      3     46000      38000     55000
+## 4 toyota     3     22667.     18000     28000</code></pre>
+<p>數字從哪來：bmw 的平均 <strong>42333</strong> ＝ \((35000+42000+50000)\div3\)；<code>n()</code> 是每組的資料筆數，這份資料每個品牌都是 3 筆。</p>
+<p><strong>用 %&gt;% 串起來</strong>（助教的流程圖：Filter → Mutate → Arrange → Select）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">maker</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">mutate</span><span class="p">(</span><span class="n">price_k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">1000</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">arrange</span><span class="p">(</span><span class="nf">desc</span><span class="p">(</span><span class="n">price_k</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="n">year</span><span class="p">,</span><span class="w"> </span><span class="n">price_k</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 3
+##   maker   year price_k
+##   &lt;chr&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+## 1 toyota  2024      28
+## 2 toyota  2022      22
+## 3 toyota  2020      18</code></pre>
+<h3 id="s2-7-2">tidyr：寬資料與長資料</h3>
+<table>
+<thead>
+<tr>
+<th>新函數</th>
+<th>舊函數</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pivot_longer()</code></td>
+<td><code>gather()</code></td>
+<td>寬 → 長</td>
+</tr>
+<tr>
+<td><code>pivot_wider()</code></td>
+<td><code>spread()</code></td>
+<td>長 → 寬</td>
+</tr>
+<tr>
+<td><code>separate()</code></td>
+<td>—</td>
+<td>一欄拆成多欄</td>
+</tr>
+<tr>
+<td><code>unite()</code></td>
+<td>—</td>
+<td>多欄合成一欄</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">wide_sales</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">tibble</span><span class="p">(</span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2023`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">200</span><span class="p">,</span><span class="w"> </span><span class="m">150</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2024`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">120</span><span class="p">,</span><span class="w"> </span><span class="m">220</span><span class="p">,</span><span class="w"> </span><span class="m">180</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2025`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">250</span><span class="p">,</span><span class="w"> </span><span class="m">210</span><span class="p">))</span>
+<span class="n">wide_sales</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 4
+##   store `2023` `2024` `2025`
+##   &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1 A        100    120    150
+## 2 B        200    220    250
+## 3 C        150    180    210</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">wide_sales</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">pivot_longer</span><span class="p">(</span><span class="n">cols</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">`2023`</span><span class="o">:</span><span class="n">`2025`</span><span class="p">,</span><span class="w">   </span><span class="c1"># 要整理的欄位</span>
+<span class="w">               </span><span class="n">names_to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"year"</span><span class="p">,</span><span class="w">      </span><span class="c1"># 原本的欄名 → 新變數 year</span>
+<span class="w">               </span><span class="n">values_to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sales"</span><span class="p">)</span><span class="w">    </span><span class="c1"># 原本格子裡的值 → 新變數 sales</span>
+<span class="n">long_sales</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 9 × 3
+##   store year  sales
+##   &lt;chr&gt; &lt;chr&gt; &lt;dbl&gt;
+## 1 A     2023    100
+## 2 A     2024    120
+## 3 A     2025    150
+## 4 B     2023    200
+## 5 B     2024    220
+## 6 B     2025    250
+## 7 C     2023    150
+## 8 C     2024    180
+## 9 C     2025    210</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">pivot_wider</span><span class="p">(</span><span class="n">names_from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">year</span><span class="p">,</span><span class="w">       </span><span class="c1"># year 的值 → 新的欄名</span>
+<span class="w">              </span><span class="n">values_from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sales</span><span class="p">)</span><span class="w">     </span><span class="c1"># sales 的值 → 填進格子</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 4
+##   store `2023` `2024` `2025`
+##   &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1 A        100    120    150
+## 2 B        200    220    250
+## 3 C        150    180    210</code></pre>
+<p><strong>為什麼欄名要加反引號</strong>：<code>2023</code> 開頭是數字，不是合法的變數名稱，直接寫 <code>2023</code> 會被當成數字 2023。用反引號 <code>`2023`</code> 包起來，R 才知道它是欄位名稱。</p>
+<p>寬資料 3 列 × 3 個年份欄，轉成長資料是 \(3\times3=9\) 列：每一家店的每一年各一列。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">unite</span><span class="p">(</span><span class="s">"store_year"</span><span class="p">,</span><span class="w"> </span><span class="n">store</span><span class="p">,</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 2
+##   store_year sales
+##   &lt;chr&gt;      &lt;dbl&gt;
+## 1 A_2023       100
+## 2 A_2024       120
+## 3 A_2025       150</code></pre>
+<p><code>unite()</code> 用底線把兩欄接成一欄（A 和 2023 變成 A_2023）；要拆回來用 <code>separate()</code>。</p>
+<h3 id="s2-7-3">助教課練習 1：看劇資料 full.table</h3>
+<div class="box key exam"><span class="tag">考古題出過</span><strong class="bt">練習題 1</strong><ol>
+<li>分析 full.table，計算每部劇男生、女生的觀看次數。（提示：<code>group_by()</code> 分組、<code>summarise()</code> 計算、<code>length()</code> 算筆數）</li>
+<li>找出 iOS 系統的使用者，並針對這群客戶分析年紀、性別、所在地區、觀看次數。</li>
+</ol></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">load</span><span class="p">(</span><span class="s">"full.table"</span><span class="p">)</span>
+<span class="nf">dim</span><span class="p">(</span><span class="n">full.table</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 39 14</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="n">watch_id</span><span class="p">,</span><span class="w"> </span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">drama_name</span><span class="p">,</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">4</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 7
+##   watch_id user_id drama_name           device gender   age location
+##   &lt;chr&gt;    &lt;chr&gt;   &lt;chr&gt;                &lt;chr&gt;  &lt;chr&gt;  &lt;dbl&gt; &lt;chr&gt;   
+## 1 W0000001 U0001   The Flame&#x27;s Daughter iOS    male      24 Taipei  
+## 2 W0000036 U0015   House of Cards       Chrome male      37 Hsinchu 
+## 3 W0000002 U0001   The Flame&#x27;s Daughter iOS    male      24 Taipei  
+## 4 W0000035 U0013   Bromance             iOS    female    36 Taipei</code></pre>
+<p>每一列是<strong>一次觀看紀錄</strong>（watch_id 不重複），同一個使用者看很多次就會出現很多列。這一點決定了下面兩題的算法。</p>
+<p><strong>第 1 題</strong>：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">drama_id</span><span class="p">,</span><span class="w"> </span><span class="n">drama_name</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">watch_times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">watch_id</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 4
+## # Groups:   drama_id, drama_name [7]
+##    drama_id drama_name             gender watch_times
+##    &lt;chr&gt;    &lt;chr&gt;                  &lt;chr&gt;        &lt;int&gt;
+##  1 D00001   Descendants Of The Sun female           3
+##  2 D00001   Descendants Of The Sun male             5
+##  3 D00002   Bromance               female           1
+##  4 D00002   Bromance               male             2
+##  5 D00003   From 5 to 9            male             6
+##  6 D00004   The Flame&#x27;s Daughter   female           4
+##  7 D00004   The Flame&#x27;s Daughter   male             3
+##  8 D00005   House of Cards         female           3
+##  9 D00005   House of Cards         male             4
+## 10 D00006   She was Pretty         female           4
+## 11 D00006   She was Pretty         male             1
+## 12 D00007   I Should Not Love You  female           3</code></pre>
+<p>每一列是一次觀看，所以每一組裡有幾筆 <code>watch_id</code>，就是那部劇被那個性別看了幾次。<code>length(watch_id)</code> 也可以寫成 <code>n()</code>。group_by 放 <code>drama_id</code> 和 <code>drama_name</code> 兩個欄位，是為了結果同時顯示代碼和劇名。</p>
+<p><strong>第 2 題</strong>：先挑出 iOS 的紀錄，再把「一次觀看一列」變成「一個人一列」。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">ios</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"iOS"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span>
+<span class="nf">nrow</span><span class="p">(</span><span class="n">ios</span><span class="p">)</span><span class="w">                         </span><span class="c1"># iOS 的觀看紀錄筆數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 17</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">ios_user</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">unique</span><span class="p">(</span><span class="n">ios</span><span class="p">)</span><span class="w">           </span><span class="c1"># 同一個人只留一列</span>
+<span class="nf">nrow</span><span class="p">(</span><span class="n">ios_user</span><span class="p">)</span><span class="w">                    </span><span class="c1"># iOS 使用者人數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="c1"># 每位使用者的觀看次數（助教用 table 再 left_join）</span>
+<span class="n">times</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as.data.frame</span><span class="p">(</span><span class="nf">table</span><span class="p">(</span><span class="n">ios</span><span class="o">$</span><span class="n">user_id</span><span class="p">))</span>
+<span class="nf">colnames</span><span class="p">(</span><span class="n">times</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"user_id"</span><span class="p">,</span><span class="w"> </span><span class="s">"watch_times"</span><span class="p">)</span>
+<span class="n">ios_user</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">ios_user</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">left_join</span><span class="p">(</span><span class="n">times</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"user_id"</span><span class="p">)</span>
+<span class="n">ios_user</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 7 × 5
+##   user_id gender location   age watch_times
+##   &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt;    &lt;dbl&gt;       &lt;int&gt;
+## 1 U0001   male   Taipei      24           3
+## 2 U0013   female Taipei      36           2
+## 3 U0006   female Tainan      42           1
+## 4 U0009   male   Taipei      26           3
+## 5 U0003   female Hsinchu     37           2
+## 6 U0005   female Taipei      18           2
+## 7 U0010   female Yunlin      25           4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">location</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## Hsinchu  Tainan  Taipei  Yunlin 
+##       1       1       4       1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">gender</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## female   male 
+##      5      2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">summary</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">age</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    18.0    24.5    26.0    29.7    36.5    42.0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">watch_times</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.429</code></pre>
+<p>讀結果：iOS 的觀看紀錄有 17 筆，但只來自 7 位使用者。7 人中女性 5 人、男性 2 人；4 人在臺北；年齡 18 到 42 歲，平均約 29.7 歲；平均每人看 \(17\div7\approx2.43\) 次（<code>mean(watch_times)</code> 的 2.429）。</p>
+<p><strong>為什麼要先 unique 再算</strong>：如果直接對 <code>ios</code> 算 <code>table(gender)</code>，看很多次的人會被重複計算，得到的是「觀看次數的性別分布」，不是「使用者的性別分布」。題目問的是「這類客戶」，所以要先把每個人變成一列。</p>
+<p>用 dplyr 的寫法也可以一步做完（結果相同）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"iOS"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">watch_times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w"> </span><span class="n">.groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"drop"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 7 × 5
+##   user_id gender location   age watch_times
+##   &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt;    &lt;dbl&gt;       &lt;int&gt;
+## 1 U0001   male   Taipei      24           3
+## 2 U0003   female Hsinchu     37           2
+## 3 U0005   female Taipei      18           2
+## 4 U0006   female Tainan      42           1
+## 5 U0009   male   Taipei      26           3
+## 6 U0010   female Yunlin      25           4
+## 7 U0013   female Taipei      36           2</code></pre><section class="cc" id="cc-s2-7"><h3 class="cc-h">Concept Check：2.7 助教課補充（10/8）：dplyr 與 tidyr 重點</h3><p class="cc-note">題目照期末考的題型自編（選擇、填空、簡答、寫程式），不是老師出的題目。選擇與填空用英文題幹，附中文題意。</p><article class="q" id="q-s2-7-1" data-key="D" data-label="2.7 助教課補充（10/8）：dplyr 與 tidyr 重點 Q1"><div class="q-meta"><h4><a href="#q-s2-7-1">Q1</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">group_by 自己會做什麼</span></div><div class="q-text"><p>What does <code>mydata %&gt;% group_by(maker)</code> do by itself, without <code>summarise()</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>It returns one row per maker with the mean of every column</span></li><li data-k="B"><b>(B)</b><span>It sorts the rows alphabetically by maker and drops duplicates</span></li><li data-k="C"><b>(C)</b><span>It deletes every column except the grouping column maker</span></li><li data-k="D"><b>(D)</b><span>It keeps all rows and only marks the data as grouped by maker</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>只寫 <code>group_by(maker)</code>、沒有接 <code>summarise()</code> 時，會做什麼？</p></div><div class="ans"><strong>答案 (D)</strong><p>It keeps all rows and only marks the data as grouped by maker</p></div><div class="why"><p class="sh">解析</p><p><code>group_by()</code> 只是加上分組標記，列數和數值都不變；之後接 <code>summarise()</code>、<code>mutate()</code> 時才會「每組各算一次」。
+- (A) 那是 <code>group_by()</code> 加 <code>summarise()</code> 的效果。
+- (B) 排序是 <code>arrange()</code>，去重是 <code>distinct()</code>。
+- (C) 刪欄位是 <code>select()</code>。</p></div></div></article><article class="q" id="q-s2-7-2" data-key="A" data-label="2.7 助教課補充（10/8）：dplyr 與 tidyr 重點 Q2"><div class="q-meta"><h4><a href="#q-s2-7-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">pivot_longer 之後有幾列</span></div><div class="q-text"><p>A wide table has 4 stores (rows) and sales columns for 5 years. After <code>pivot_longer()</code> on the 5 year columns, how many rows does the long table have?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>20</span></li><li data-k="B"><b>(B)</b><span>25</span></li><li data-k="C"><b>(C)</b><span>16</span></li><li data-k="D"><b>(D)</b><span>10</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>4 家店、5 個年份欄的寬資料，把 5 個年份欄轉長之後有幾列？</p></div><div class="ans"><strong>答案 (A)</strong><p>20</p></div><div class="why"><p class="sh">解析</p><p>長資料是「每家店的每一年一列」：\(4\times5=20\)。
+- (B) 是 \(5\times5\)，把店數也當成 5。
+- (C) 是 \(4\times4\)，把年份數也當成 4。
+- (D) 是 \(2\times5\)，少算了店數。</p></div></div></article><article class="q" id="q-s2-7-3" data-key="B" data-label="2.7 助教課補充（10/8）：dplyr 與 tidyr 重點 Q3"><div class="q-meta"><h4><a href="#q-s2-7-3">Q3</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">先去重複再算人數</span></div><div class="q-text"><p>Each row of <code>full.table</code> is one viewing record. To count how many <strong>users</strong> in each location use iOS, which step is necessary before <code>table(location)</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Sort all of the rows by watch_id before counting</span></li><li data-k="B"><b>(B)</b><span>Keep one row per user, e.g. with <code>unique()</code></span></li><li data-k="C"><b>(C)</b><span>Convert age into a factor variable first</span></li><li data-k="D"><b>(D)</b><span>Add a column with the time of each viewing</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>full.table 每一列是一次觀看紀錄。要算各地區有幾位 iOS <strong>使用者</strong>，在 <code>table(location)</code> 之前必須先做什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>Keep one row per user, e.g. with <code>unique()</code></p></div><div class="why"><p class="sh">解析</p><p>同一個人看很多次會有很多列，不先去重複，算到的是觀看次數而不是人數。
+- (A) 排序不影響計數。
+- (C) 年齡和這一題無關。
+- (D) 加欄位不會減少重複。</p></div></div></article><article class="q" id="q-s2-7-4" data-label="2.7 助教課補充（10/8）：dplyr 與 tidyr 重點 Q4"><div class="q-meta"><h4><a href="#q-s2-7-4">Q4</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">分組摘要</span></div><div class="q-text"><p>Using <code>mydata</code> above, compute the number of cars and the highest price for each <code>maker</code>, sorted from the highest maximum price to the lowest.</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>用上面的 <code>mydata</code>，計算每個品牌的車數與最高價格，並依最高價格由高到低排序。</p></div><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">maker</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w"> </span><span class="n">max_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">price</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">arrange</span><span class="p">(</span><span class="nf">desc</span><span class="p">(</span><span class="n">max_price</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 3
+##   maker      n max_price
+##   &lt;chr&gt;  &lt;int&gt;     &lt;dbl&gt;
+## 1 tesla      3     55000
+## 2 bmw        3     50000
+## 3 toyota     3     28000
+## 4 honda      3     26000</code></pre></div><div class="why"><p class="sh">解析</p><p>先 <code>group_by(maker)</code>，<code>summarise()</code> 裡 <code>n()</code> 算筆數、<code>max()</code> 取最大值，最後 <code>arrange(desc())</code> 由大到小。tesla 的 55000 最高，排第一。</p></div></div></article></section></section><section class="sec" id="s2-8" data-label="2.8 本章小結"><h2><span class="num">2.8</span>本章小結</h2><ul>
 <li><code>%&gt;%</code> 把左邊的結果傳給右邊函數當第一個引數，讓處理流程由上而下串起來。</li>
 <li>dplyr 動詞：<code>filter()</code> 挑列、<code>select()</code> 挑欄、<code>mutate()</code> 新增欄、<code>arrange()</code> 排序、<code>group_by()</code> + <code>summarise()</code> 分組彙總、<code>count()</code> 計數、<code>rename()</code> 改名。</li>
 <li>先分組、再彙總；順序反了就不會得到每組的結果。</li>
@@ -872,7 +1203,7 @@ b. Create a new variable <code>total_sales</code> by summing the values of two n
 <nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ch01.html"><small>← 上一章</small>第 1 章　R 基礎與資料處理</a><a class="next" href="ch03.html"><small>下一章 →</small>第 3 章　自訂函數與流程控制</a></nav></main>
 <footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/search.js?v=69280221"></script>
-<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/search.js?v=80c4a30c"></script>
+<script src="assets/glossary.js?v=ddd38f4f"></script>
 <script src="assets/site.js?v=484e1572"></script>
 </body></html>

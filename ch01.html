@@ -10,7 +10,7 @@
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
 <div class="pickers"><nav class="mode" aria-label="切換課程或作業"><a href="ch01.html" data-mode="course" class=on>課程</a><a href="hw01.html" data-mode="hw">作業</a></nav><label for="unitSelect">選擇單元</label><select id="unitSelect" aria-label="選擇單元"><option value="index.html">首頁：課程介紹與使用說明</option><option value="exam.html">工具：測驗模式</option><option value="notes.html">工具：我的重點與筆記</option><option value="ch01.html" selected>第 1 章　R 基礎與資料處理</option><option value="ch02.html">第 2 章　資料轉換與整理：tidyverse</option><option value="ch03.html">第 3 章　自訂函數與流程控制</option><option value="ch04.html">第 4 章　機率分配</option><option value="ch05.html">第 5 章　視覺化與探索式資料分析</option><option value="ch06.html">第 6 章　迴歸分析</option><option value="ch07.html">第 7 章　廣義線性模型 GLM</option><option value="ch08.html">第 8 章　訓練集、測試集與重抽樣</option><option value="ch09.html">第 9 章　非監督式學習：分群</option><option value="ch10.html">第 10 章　監督式學習：分類</option><option value="ch11.html">第 11 章　維度縮減：PCA 與 SPCA</option><option value="ch12.html">第 12 章　中文文字探勘</option><option value="ch13.html">第 13 章　社群網路分析</option><option value="ch14.html">第 14 章　A/B 測試</option><option value="ch15.html">第 15 章　資料分析總覽</option></select></div></header>
-<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>課程筆記</span><span class="sep">›</span><span>第 1 章</span></nav><header class="ch-head"><p class=eyebrow>第 1 章</p><h1>R 基礎與資料處理</h1><p class="ch-meta"><span>10 節</span><span>Concept Check 38 題</span><span>閱讀約 70 分鐘</span></p><details class="ch-toc"><summary>本章目錄（10 節）</summary><ol><li><a href="#s1-1"><span>1.1</span>R 的第一步：物件、函數與套件</a></li><li><a href="#s1-2"><span>1.2</span>向量 Vectors</a></li><li><a href="#s1-3"><span>1.3</span>矩陣與陣列</a></li><li><a href="#s1-4"><span>1.4</span>串列 Lists</a></li><li><a href="#s1-5"><span>1.5</span>因子 Factors</a></li><li><a href="#s1-6"><span>1.6</span>資料框 Data Frames</a></li><li><a href="#s1-7"><span>1.7</span>排序與搜尋：sort、order、rank、which</a></li><li><a href="#s1-8"><span>1.8</span>讀取與匯出外部資料</a></li><li><a href="#s1-9"><span>1.9</span>缺失值 Missing Values</a></li><li><a href="#s1-10"><span>1.10</span>本章小結與課後練習</a></li></ol></details></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>課程筆記</span><span class="sep">›</span><span>第 1 章</span></nav><header class="ch-head"><p class=eyebrow>第 1 章</p><h1>R 基礎與資料處理</h1><p class="ch-meta"><span>11 節</span><span>Concept Check 43 題</span><span>閱讀約 89 分鐘</span></p><details class="ch-toc"><summary>本章目錄（11 節）</summary><ol><li><a href="#s1-1"><span>1.1</span>R 的第一步：物件、函數與套件</a></li><li><a href="#s1-2"><span>1.2</span>向量 Vectors</a></li><li><a href="#s1-3"><span>1.3</span>矩陣與陣列</a></li><li><a href="#s1-4"><span>1.4</span>串列 Lists</a></li><li><a href="#s1-5"><span>1.5</span>因子 Factors</a></li><li><a href="#s1-6"><span>1.6</span>資料框 Data Frames</a></li><li><a href="#s1-7"><span>1.7</span>排序與搜尋：sort、order、rank、which</a></li><li><a href="#s1-8"><span>1.8</span>讀取與匯出外部資料</a></li><li><a href="#s1-9"><span>1.9</span>缺失值 Missing Values</a></li><li><a href="#s1-10"><span>1.10</span>助教課補充（9/24）：運算、rep、缺失值與 iris</a></li><li><a href="#s1-11"><span>1.11</span>本章小結與課後練習</a></li></ol></details></header>
 <div class="ch-intro"><p>這一章從「R 是怎麼運作的」開始，一路介紹 R 最核心的資料結構：<span class="gl" tabindex="0" role="button" data-g="向量">向量</span>、矩陣、陣列、串列、因子、<span class="gl" tabindex="0" role="button" data-g="資料框">資料框</span>，最後學會讀檔、檢視資料、處理<span class="gl" tabindex="0" role="button" data-g="缺失值">缺失值</span>。後面每一章做的事（整理資料、畫圖、跑迴歸），本質上都是在操作這些結構，所以這章是整門課的地基。</p>
 <p>建議的讀法：打開 RStudio，把每一段灰底程式碼複製到 Console（或新開一個 R Script，選取後按 Ctrl/Cmd + Enter）執行，對照下方以 <code>##</code> 開頭的輸出是不是一樣。</p>
 <table>
@@ -1053,7 +1053,384 @@
 <div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">c</span><span class="p">(</span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sd</span><span class="p">(</span><span class="n">v1</span><span class="p">),</span><span class="w"> </span><span class="n">remove</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">sd</span><span class="p">(</span><span class="n">v2</span><span class="p">))</span>
 </code></pre></div>
 <pre class="out"><code>##   fill remove 
-##  2.483  3.512</code></pre></div><div class="why"><p class="sh">解析</p><p>用平均數填補，平均數不會變（填進去的就是平均），但標準差會變小——因為多了兩個剛好在中間的值，資料看起來比實際更集中。這是平均數插補的副作用。</p></div><div class="tip"><p class="sh">易錯提醒</p><p><code>na.omit()</code> 回傳的向量會帶一個 <code>na.action</code> 屬性，印出來會多幾行說明，不影響計算。</p></div></div></article></section></section><section class="sec" id="s1-10" data-label="1.10 本章小結與課後練習"><h2><span class="num">1.10</span>本章小結與課後練習</h2><ul>
+##  2.483  3.512</code></pre></div><div class="why"><p class="sh">解析</p><p>用平均數填補，平均數不會變（填進去的就是平均），但標準差會變小——因為多了兩個剛好在中間的值，資料看起來比實際更集中。這是平均數插補的副作用。</p></div><div class="tip"><p class="sh">易錯提醒</p><p><code>na.omit()</code> 回傳的向量會帶一個 <code>na.action</code> 屬性，印出來會多幾行說明，不影響計算。</p></div></div></article></section></section><section class="sec" id="s1-10" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris"><h2><span class="num">1.10</span>助教課補充（9/24）：運算、rep、缺失值與 iris</h2><p>這一節整理第 3 週助教課（實習課）的內容。助教課的目的是<strong>複習上課的觀念、講解習題、開放提問</strong>，不強制到課。內容和前面幾節重疊的地方，這裡只補助教特別示範的寫法與容易寫錯的地方。</p>
+<div class="box key"><span class="tag">重點</span><strong class="bt">助教課的規定與安裝</strong><ul>
+<li>程式問題盡量在助教課問；助教不會直接寫作業，也不會幫忙檢查整份作業哪裡錯，只能給提示；截止前不能問可以拿幾分。</li>
+<li>公告以 Moodle 與學校信箱（nccu.edu.tw）為準；g.nccu.edu.tw 的 Google 信箱可能收不到 Moodle 通知。</li>
+<li>R 從 CRAN（https://cran.rstudio.com/）下載，<strong>要會安裝舊版 R</strong>（Previous releases）；RStudio 不是必要，但強烈建議搭配使用。</li>
+</ul></div>
+<h3 id="s1-10-1">四則運算、求商與求餘</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 11</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 5</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 24</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.667</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">^</span><span class="w"> </span><span class="m">3</span><span class="w">      </span><span class="c1"># 次方；寫 8 ** 3 也可以</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 512</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">%%</span><span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># 求餘數：8 = 3 × 2 + 2</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">10</span><span class="w"> </span><span class="o">%%</span><span class="w"> </span><span class="m">3</span><span class="w">    </span><span class="c1"># 10 = 3 × 3 + 1</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">8</span><span class="w"> </span><span class="o">%/%</span><span class="w"> </span><span class="m">3</span><span class="w">    </span><span class="c1"># 求商（整數部分）</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="m">10</span><span class="w"> </span><span class="o">%/%</span><span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3</code></pre>
+<p><code>%%</code> 和 <code>%/%</code> 是一對：被除數 ＝ 除數 × 商 ＋ 餘數。例如 \(10=3\times3+1\)，所以 <code>10 %/% 3</code> 是 3、<code>10 %% 3</code> 是 1。常見用法是判斷奇偶數（<code>x %% 2 == 0</code> 就是偶數）。</p>
+<h3 id="s1-10-2">向量的索引：位置、範圍、邏輯值</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">seq</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w">   </span><span class="c1"># 2, 4, ..., 20 共 10 個</span>
+<span class="n">a</span>
+</code></pre></div>
+<pre class="out"><code>##  [1]  2  4  6  8 10 12 14 16 18 20</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="p">[</span><span class="m">4</span><span class="p">]</span><span class="w">          </span><span class="c1"># 第 4 個</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 8</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="p">[</span><span class="nf">c</span><span class="p">(</span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="m">6</span><span class="p">)]</span><span class="w">    </span><span class="c1"># 第 4 和第 6 個</span>
+</code></pre></div>
+<pre class="out"><code>## [1]  8 12</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="p">[</span><span class="m">4</span><span class="o">:</span><span class="m">6</span><span class="p">]</span><span class="w">        </span><span class="c1"># 第 4 到第 6 個</span>
+</code></pre></div>
+<pre class="out"><code>## [1]  8 10 12</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">b</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">)</span>
+<span class="n">a</span><span class="p">[</span><span class="n">b</span><span class="p">]</span><span class="w">          </span><span class="c1"># 邏輯值會「循環使用」</span>
+</code></pre></div>
+<pre class="out"><code>## [1]  2  8 14 20</code></pre>
+<p>最後一行為什麼是 2、8、14、20？<code>b</code> 只有 3 個值，但 <code>a</code> 有 10 個，R 會把 <code>b</code> 重複使用成 <code>TRUE FALSE FALSE TRUE FALSE FALSE TRUE FALSE FALSE TRUE</code>，所以取出第 1、4、7、10 個：2、8、14、20。</p>
+<h3 id="s1-10-3">rep()：重複產生向量</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">10</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 5 5 5 5 5 5 5 5 5 5</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">              </span><span class="c1"># 整段重複 3 次</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1 2 3 1 2 3 1 2 3</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">               </span><span class="c1"># 每個元素各重複 3 次</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1 1 1 2 2 2 3 3 3</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w">    </span><span class="c1"># 先 each 再 times</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 1 1 2 2 3 3 1 1 2 2 3 3</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="kc">NA</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w">               </span><span class="c1"># 沒寫名稱時依序是 times、length.out、each</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 1 1 2 2 3 3 1 1 2 2 3 3</code></pre>
+<table>
+<thead>
+<tr>
+<th>寫法</th>
+<th>意思</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>times = 3</code></td>
+<td>整段重複 3 次</td>
+<td>1 2 3 1 2 3 1 2 3</td>
+</tr>
+<tr>
+<td><code>each = 3</code></td>
+<td>每個元素重複 3 次</td>
+<td>1 1 1 2 2 2 3 3 3</td>
+</tr>
+<tr>
+<td><code>each = 2, times = 2</code></td>
+<td>先做 each，再把結果整段重複</td>
+<td>1 1 2 2 3 3 1 1 2 2 3 3</td>
+</tr>
+</tbody>
+</table>
+<p>助教示範的 <code>rep(a, 3, NA, 3)</code> 沒有寫參數名稱，R 依照 <code>rep(x, times, length.out, each)</code> 的順序對應：<code>times = 3</code>、<code>length.out = NA</code>（不指定長度）、<code>each = 3</code>，結果和 <code>rep(a, each = 3, times = 3)</code> 一樣。寫參數名稱比較不會搞錯。</p>
+<div class="box key exam"><span class="tag">考古題出過</span><strong class="bt">助教課的例題</strong><p>用 <code>rep()</code> 和 <code>seq()</code> 產生下面兩個向量：</p>
+<p>（a）0000011111222223333344444</p>
+<p>（b）1234523456345674567856789</p></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="c1"># (a) 0 到 4，每個數字重複 5 次</span>
+<span class="nf">rep</span><span class="p">(</span><span class="m">0</span><span class="o">:</span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 0 0 0 0 0 1 1 1 1 1 2 2 2 2 2 3 3 3 3 3 4 4 4 4 4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="c1"># (b) 1:5、2:6、3:7、4:8、5:9 接在一起</span>
+<span class="c1">#     每一段都是「起點 + 0:4」，起點是 1 到 5</span>
+<span class="nf">rep</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">rep</span><span class="p">(</span><span class="m">0</span><span class="o">:</span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 1 2 3 4 5 2 3 4 5 6 3 4 5 6 7 4 5 6 7 8 5 6 7 8 9</code></pre>
+<p>（b）的想法：把向量拆成 5 段，每段 5 個數。第 \(k\) 段是 \(k, k+1, \dots, k+4\)，也就是「起點 \(k\)」加上「0 到 4」。起點用 <code>rep(1:5, each = 5)</code> 產生（1 重複 5 次、2 重複 5 次……），位移用 <code>rep(0:4, times = 5)</code> 產生（0 到 4 整段重複 5 次），兩個長度都是 25，對應位置相加就是答案。</p>
+<h3 id="s1-10-4">缺失值 NA</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">seq</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span>
+<span class="n">a</span><span class="p">[</span><span class="m">3</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kc">NA</span>
+<span class="n">a</span><span class="p">[</span><span class="m">8</span><span class="p">]</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kc">NA</span>
+<span class="n">a</span>
+</code></pre></div>
+<pre class="out"><code>##  [1]  2  4 NA  8 10 12 14 NA 18 20</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">is.na</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">                 </span><span class="c1"># 哪些是 NA</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] FALSE FALSE  TRUE FALSE FALSE FALSE FALSE  TRUE FALSE FALSE</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">complete.cases</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w">        </span><span class="c1"># 哪些「不是」NA（和 is.na 相反）</span>
+</code></pre></div>
+<pre class="out"><code>##  [1]  TRUE  TRUE FALSE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">which</span><span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">          </span><span class="c1"># NA 在第幾個位置</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3 8</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">            </span><span class="c1"># TRUE 當 1、FALSE 當 0，加起來就是 NA 的個數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="nf">complete.cases</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w">   </span><span class="c1"># 完整的值有幾個</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 8</code></pre>
+<p><code>sum(is.na(a))</code> 能算個數，是因為加總時 TRUE 會當成 1、FALSE 當成 0：10 個值裡有 2 個 TRUE，所以是 2。</p>
+<h3 id="s1-10-5">把文字和變數一起印出來</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">score</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="m">90</span>
+<span class="nf">cat</span><span class="p">(</span><span class="s">"你的分數是:"</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="p">,</span><span class="w"> </span><span class="s">"\n"</span><span class="p">)</span><span class="w">       </span><span class="c1"># cat 直接輸出，項目之間自動加空格</span>
+</code></pre></div>
+<pre class="out"><code>## 你的分數是: 90</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">print</span><span class="p">(</span><span class="nf">paste0</span><span class="p">(</span><span class="s">"你的分數是:"</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="p">))</span><span class="w">   </span><span class="c1"># paste0 先接成一個字串（不加空格）</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;你的分數是:90&quot;</code></pre>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">不要用 c 當變數名稱</strong><p>助教的程式寫 <code>c &lt;- 90</code>。這樣做可以執行（R 分得出變數 <code>c</code> 和函數 <code>c()</code>），但讀程式的人容易混淆，筆記改用 <code>score</code>。</p></div>
+<h3 id="s1-10-6">用 iris 練習看資料</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">data</span><span class="p">(</span><span class="n">iris</span><span class="p">)</span>
+<span class="nf">head</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##   Sepal.Length Sepal.Width Petal.Length Petal.Width Species
+## 1          5.1         3.5          1.4         0.2  setosa
+## 2          4.9         3.0          1.4         0.2  setosa
+## 3          4.7         3.2          1.3         0.2  setosa</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">tail</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##     Sepal.Length Sepal.Width Petal.Length Petal.Width   Species
+## 148          6.5         3.0          5.2         2.0 virginica
+## 149          6.2         3.4          5.4         2.3 virginica
+## 150          5.9         3.0          5.1         1.8 virginica</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">nrow</span><span class="p">(</span><span class="n">iris</span><span class="p">)</span><span class="w">              </span><span class="c1"># 列數：150 筆觀察值</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 150</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ncol</span><span class="p">(</span><span class="n">iris</span><span class="p">)</span><span class="w">              </span><span class="c1"># 欄數：5 個變數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 5</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">length</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Sepal.Width</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 150</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+##     setosa versicolor  virginica 
+##         50         50         50</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">str</span><span class="p">(</span><span class="n">iris</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## &#x27;data.frame&#x27;:	150 obs. of  5 variables:
+##  $ Sepal.Length: num  5.1 4.9 4.7 4.6 5 5.4 4.6 5 4.4 4.9 ...
+##  $ Sepal.Width : num  3.5 3 3.2 3.1 3.6 3.9 3.4 3.4 2.9 3.1 ...
+##  $ Petal.Length: num  1.4 1.4 1.3 1.5 1.4 1.7 1.4 1.5 1.4 1.5 ...
+##  $ Petal.Width : num  0.2 0.2 0.2 0.2 0.2 0.4 0.3 0.2 0.2 0.1 ...
+##  $ Species     : Factor w/ 3 levels &quot;setosa&quot;,&quot;versicolor&quot;,..: 1 1 1 1 1 1 1 1 1 1 ...</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">nlevels</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span><span class="w">   </span><span class="c1"># 因子有幾個類別</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">nlevels</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Sepal.Width</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0</code></pre>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">列和行</strong><p>助教講義的註解寫「<code>nrow()</code> 行數、<code>ncol()</code> 列數」，在台灣的用法裡<strong>列（row）是橫的、行（column）是直的</strong>：<code>nrow()</code> 是列數（150 筆觀察值），<code>ncol()</code> 是欄數（5 個變數）。<code>nlevels()</code> 用在連續變數上會得到 0，因為它不是因子，沒有類別。</p></div>
+<p><strong>改因子名稱和欄位名稱</strong>：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">iris2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">iris</span>
+<span class="n">iris2</span><span class="o">$</span><span class="n">Species</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">factor</span><span class="p">(</span><span class="n">iris2</span><span class="o">$</span><span class="n">Species</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">labels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"山鳶尾"</span><span class="p">,</span><span class="w"> </span><span class="s">"變色鳶尾"</span><span class="p">,</span><span class="w"> </span><span class="s">"維吉尼亞鳶尾"</span><span class="p">))</span>
+<span class="nf">levels</span><span class="p">(</span><span class="n">iris2</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;山鳶尾&quot;       &quot;變色鳶尾&quot;     &quot;維吉尼亞鳶尾&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">colnames</span><span class="p">(</span><span class="n">iris2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"花萼長度"</span><span class="p">,</span><span class="w"> </span><span class="s">"花萼寬度"</span><span class="p">,</span><span class="w"> </span><span class="s">"花瓣長度"</span><span class="p">,</span><span class="w"> </span><span class="s">"花瓣寬度"</span><span class="p">,</span><span class="w"> </span><span class="s">"物種"</span><span class="p">)</span>
+<span class="nf">head</span><span class="p">(</span><span class="n">iris2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##   花萼長度 花萼寬度 花瓣長度 花瓣寬度   物種
+## 1      5.1      3.5      1.4      0.2 山鳶尾
+## 2      4.9      3.0      1.4      0.2 山鳶尾
+## 3      4.7      3.2      1.3      0.2 山鳶尾</code></pre>
+<p><code>labels</code> 是依照原本 levels 的順序（setosa、versicolor、virginica）一對一換名字，所以順序要對。筆記改在副本 <code>iris2</code> 上操作，原本的 iris 不受影響；助教的程式是直接改 iris，改完再把欄名改回英文。</p>
+<p><strong>找最大值、最小值所在的列</strong>：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">which.max</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Sepal.Length</span><span class="p">)</span><span class="w">        </span><span class="c1"># 第幾列花萼最長</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 132</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">iris</span><span class="p">[</span><span class="nf">which.max</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Sepal.Length</span><span class="p">),</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="c1"># 那一整列</span>
+</code></pre></div>
+<pre class="out"><code>##     Sepal.Length Sepal.Width Petal.Length Petal.Width   Species
+## 132          7.9         3.8          6.4           2 virginica</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">which.min</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Sepal.Length</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 14</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">length</span><span class="p">(</span><span class="nf">which</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"setosa"</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 50</code></pre>
+<h3 id="s1-10-7">資料框的型態、篩選與排序</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">df</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span>
+<span class="w">  </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"Amy"</span><span class="p">,</span><span class="w"> </span><span class="s">"Bob"</span><span class="p">,</span><span class="w"> </span><span class="s">"Cindy"</span><span class="p">),</span>
+<span class="w">  </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="m">22</span><span class="p">,</span><span class="w"> </span><span class="m">21</span><span class="p">),</span>
+<span class="w">  </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">85</span><span class="p">,</span><span class="w"> </span><span class="m">90</span><span class="p">,</span><span class="w"> </span><span class="m">88</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nf">class</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">     </span><span class="c1"># 物件的類別</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;data.frame&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">str</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">       </span><span class="c1"># 每一欄的型態</span>
+</code></pre></div>
+<pre class="out"><code>## &#x27;data.frame&#x27;:	3 obs. of  3 variables:
+##  $ name : chr  &quot;Amy&quot; &quot;Bob&quot; &quot;Cindy&quot;
+##  $ age  : num  20 22 21
+##  $ score: num  85 90 88</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">length</span><span class="p">(</span><span class="n">df</span><span class="p">)</span><span class="w">    </span><span class="c1"># 資料框的 length 是「欄數」，不是列數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3</code></pre>
+<table>
+<thead>
+<tr>
+<th>物件</th>
+<th>核心概念</th>
+<th>常用函數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vector</td>
+<td>一維資料</td>
+<td><code>c()</code>、<code>length()</code></td>
+</tr>
+<tr>
+<td>matrix</td>
+<td>二維、同質資料</td>
+<td><code>matrix()</code>、<code>rbind()</code>、<code>cbind()</code></td>
+</tr>
+<tr>
+<td>factor</td>
+<td>類別資料</td>
+<td><code>factor()</code>、<code>levels()</code></td>
+</tr>
+<tr>
+<td>data.frame</td>
+<td>表格，不同欄可以不同型態</td>
+<td><code>$</code>、<code>[ ]</code>、<code>names()</code>、<code>str()</code></td>
+</tr>
+<tr>
+<td>list</td>
+<td>可以放不同型態的物件</td>
+<td><code>list()</code></td>
+</tr>
+</tbody>
+</table>
+<p>資料型態：numeric（3.14、10）、integer（<code>1L</code>）、character（"Hello"、"10"，加了引號的數字也是字串）、logical（TRUE、FALSE）、factor（類別）。</p>
+<p><strong>用條件篩選向量</strong>：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="m">6</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">-6</span><span class="p">,</span><span class="w"> </span><span class="m">7</span><span class="p">,</span><span class="w"> </span><span class="m">33</span><span class="p">,</span><span class="w"> </span><span class="m">7</span><span class="p">,</span><span class="w"> </span><span class="m">-12</span><span class="p">)</span>
+<span class="n">x</span><span class="p">[</span><span class="o">-</span><span class="nf">c</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">)]</span><span class="w">          </span><span class="c1"># 負號：排除第 2、5 個</span>
+</code></pre></div>
+<pre class="out"><code>## [1]   1   6   2   7  33   7 -12</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">4</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>## [1]  6  7 33  7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="m">30</span><span class="p">]</span><span class="w">    </span><span class="c1"># 且</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 4 6 7 7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">30</span><span class="p">]</span><span class="w">    </span><span class="c1"># 或</span>
+</code></pre></div>
+<pre class="out"><code>## [1]   1  -6  33 -12</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="p">[</span><span class="n">x</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="m">33</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>## [1]   1   4   6   2  -6   7   7 -12</code></pre>
+<p><strong>sort、order、rank 的差別</strong>（<a class="xref" href="#s1-7">1.7 節</a>講過，助教再整理一次）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">29</span><span class="p">,</span><span class="w"> </span><span class="m">33</span><span class="p">,</span><span class="w"> </span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">82</span><span class="p">,</span><span class="w"> </span><span class="m">46</span><span class="p">)</span>
+<span class="nf">sort</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">       </span><span class="c1"># 排好的「值」</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 10 29 33 46 82</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">order</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">      </span><span class="c1"># 排好後，每個位置原本是第幾個</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3 1 2 5 4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rank</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">       </span><span class="c1"># 每個值的「名次」</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2 3 1 5 4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="p">[</span><span class="nf">order</span><span class="p">(</span><span class="n">x</span><span class="p">)]</span><span class="w">   </span><span class="c1"># 和 sort(x) 一樣</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 10 29 33 46 82</code></pre>
+<p>讀 <code>order(x)</code> 的方法：結果第 1 個是 3，代表最小的值在原本的第 3 個位置（10）；第 2 個是 1，代表第二小的是原本第 1 個（29）。<code>rank(x)</code> 則是站在原本的位置看：29 排第 2、33 排第 3、10 排第 1。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">df</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="s">"D"</span><span class="p">,</span><span class="w"> </span><span class="s">"E"</span><span class="p">,</span><span class="w"> </span><span class="s">"F"</span><span class="p">),</span>
+<span class="w">                 </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">29</span><span class="p">,</span><span class="w"> </span><span class="m">33</span><span class="p">,</span><span class="w"> </span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="m">82</span><span class="p">,</span><span class="w"> </span><span class="m">46</span><span class="p">,</span><span class="w"> </span><span class="m">50</span><span class="p">))</span>
+<span class="n">df</span><span class="o">$</span><span class="n">rank</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="o">-</span><span class="n">df</span><span class="o">$</span><span class="n">score</span><span class="p">)</span><span class="w">   </span><span class="c1"># 加負號：分數高的名次在前</span>
+<span class="n">df</span><span class="p">[</span><span class="nf">order</span><span class="p">(</span><span class="o">-</span><span class="n">df</span><span class="o">$</span><span class="n">score</span><span class="p">),</span><span class="w"> </span><span class="p">]</span><span class="w">       </span><span class="c1"># 依分數由大到小排列</span>
+</code></pre></div>
+<pre class="out"><code>##   name score rank
+## 4    D    82    1
+## 6    F    50    2
+## 5    E    46    3
+## 2    B    33    4
+## 1    A    29    5
+## 3    C    10    6</code></pre>
+<p><strong>讀取資料</strong>：<code>getwd()</code> 看目前的工作目錄，<code>setwd(&quot;路徑&quot;)</code> 設定工作目錄（Windows 的路徑要用 <code>/</code> 或 <code>\\</code>），之後 <code>read.csv(&quot;檔名.csv&quot;)</code> 就能直接用檔名讀。</p>
+<h3 id="s1-10-8">助教課練習：各區謀殺率最高的三個州</h3>
+<div class="box key exam"><span class="tag">考古題出過</span><strong class="bt">練習題（老師上課的 murders 資料）</strong><ol>
+<li>計算每個州的 murder rate：\(\text{murder rate}=\dfrac{\text{total}}{\text{population}}\times100000\)。</li>
+<li>分別找出 Northeast、North Central、South、West 四區 murder rate 最高的 3 個州。</li>
+<li>列出州名與對應的 murder rate。</li>
+</ol></div>
+<p>資料是 dslabs <span class="gl" tabindex="0" role="button" data-g="套件">套件</span>的 <code>murders</code>（2010 年美國 51 個州與華盛頓特區的槍擊謀殺案件數與人口）。網站的執行環境沒有安裝 dslabs，筆記把同一份資料存成 <code>murders.csv</code> 讀進來；自己電腦上可以照課堂寫法 <code>library(dslabs); data(murders)</code>。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">murders</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">read.csv</span><span class="p">(</span><span class="s">"murders.csv"</span><span class="p">)</span>
+<span class="n">murders</span><span class="o">$</span><span class="n">rate</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">murders</span><span class="o">$</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">murders</span><span class="o">$</span><span class="n">population</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">100000</span>
+<span class="nf">head</span><span class="p">(</span><span class="n">murders</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##     state abb region population total  rate
+## 1 Alabama  AL  South    4779736   135 2.824
+## 2  Alaska  AK   West     710231    19 2.675
+## 3 Arizona  AZ   West    6392017   232 3.630</code></pre>
+<p>數字從哪來：以 Alabama 為例，<strong>135</strong> 是案件數（total），<strong>4,779,736</strong> 是人口（population）：</p>
+\[\frac{135}{4{,}779{,}736}\times100{,}000\approx2.82\]
+<p>代表每 10 萬人約有 2.82 件。乘 100,000 是為了換成「每 10 萬人」，不同人口規模的州才能比較。</p>
+<p>助教的參考解答（一區一區做）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">south</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">murders</span><span class="p">[</span><span class="n">murders</span><span class="o">$</span><span class="n">region</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"South"</span><span class="p">,</span><span class="w"> </span><span class="p">]</span>
+<span class="n">south_rate</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">south</span><span class="o">$</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">south</span><span class="o">$</span><span class="n">population</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">100000</span>
+<span class="n">south</span><span class="o">$</span><span class="n">state</span><span class="p">[</span><span class="nf">order</span><span class="p">(</span><span class="n">south_rate</span><span class="p">,</span><span class="w"> </span><span class="n">decreasing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)][</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;District of Columbia&quot; &quot;Louisiana&quot;            &quot;Maryland&quot;</code></pre>
+<p><code>order(south_rate, decreasing = TRUE)</code> 給出「謀殺率由大到小時，每個位置原本是第幾列」，拿去取 <code>south$state</code> 就把州名照謀殺率排好，<code>[1:3]</code> 取前三名。其他三區把 <code>&quot;South&quot;</code> 換掉即可。</p>
+<p>題目第 3 點要「州名與謀殺率一起列出」，用 dplyr 一次做完四區（<a class="xref" href="ch02.html">第 2 章</a>的工具）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">dplyr</span><span class="p">)</span>
+<span class="n">murders</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">region</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">arrange</span><span class="p">(</span><span class="nf">desc</span><span class="p">(</span><span class="n">rate</span><span class="p">),</span><span class="w"> </span><span class="n">.by_group</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">slice</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">region</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">,</span><span class="w"> </span><span class="n">rate</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 3
+## # Groups:   region [4]
+##    region        state                 rate
+##    &lt;chr&gt;         &lt;chr&gt;                &lt;dbl&gt;
+##  1 North Central Missouri              5.36
+##  2 North Central Michigan              4.18
+##  3 North Central Illinois              2.84
+##  4 Northeast     Pennsylvania          3.60
+##  5 Northeast     New Jersey            2.80
+##  6 Northeast     Connecticut           2.71
+##  7 South         District of Columbia 16.5 
+##  8 South         Louisiana             7.74
+##  9 South         Maryland              5.07
+## 10 West          Arizona               3.63
+## 11 West          California            3.37
+## 12 West          New Mexico            3.25</code></pre>
+<p>讀結果：South 的華盛頓特區（District of Columbia）約 16.45，遠高於其他州，因為它是人口集中的城市；Northeast 最高的 Pennsylvania 約 3.60，比 South 第三名的 Maryland（約 5.07）還低，各區的水準差很多，所以題目要求「分區」比較。</p><section class="cc" id="cc-s1-10"><h3 class="cc-h">Concept Check：1.10 助教課補充（9/24）：運算、rep、缺失值與 iris</h3><p class="cc-note">題目照期末考的題型自編（選擇、填空、簡答、寫程式），不是老師出的題目。選擇與填空用英文題幹，附中文題意。</p><article class="q" id="q-s1-10-1" data-key="A" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris Q1"><div class="q-meta"><h4><a href="#q-s1-10-1">Q1</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">求商與求餘</span></div><div class="q-text"><p>What are the results of <code>17 %/% 5</code> and <code>17 %% 5</code> in R?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>3 and 2</span></li><li data-k="B"><b>(B)</b><span>2 and 3</span></li><li data-k="C"><b>(C)</b><span>3.4 and 2</span></li><li data-k="D"><b>(D)</b><span>3 and 0.4</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>17 %/% 5</code> 與 <code>17 %% 5</code> 的結果各是多少？</p></div><div class="ans"><strong>答案 (A)</strong><p>3 and 2</p></div><div class="why"><p class="sh">解析</p><p>\(17=5\times3+2\)：<code>%/%</code> 取商 3，<code>%%</code> 取餘數 2。
+- (B) 把商和餘數對調了。
+- (C) 3.4 是 <code>17 / 5</code> 的一般除法。
+- (D) 0.4 是小數部分，不是餘數。</p></div></div></article><article class="q" id="q-s1-10-2" data-key="B" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris Q2"><div class="q-meta"><h4><a href="#q-s1-10-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">rep 的 each 與 times</span></div><div class="q-text"><p>What does <code>rep(c(1, 2), each = 2, times = 2)</code> return?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>1 2 1 2 1 2 1 2</code></span></li><li data-k="B"><b>(B)</b><span><code>1 1 2 2 1 1 2 2</code></span></li><li data-k="C"><b>(C)</b><span><code>1 1 1 1 2 2 2 2</code></span></li><li data-k="D"><b>(D)</b><span><code>1 2 2 1 1 2 2 1</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>rep(c(1, 2), each = 2, times = 2)</code> 的結果是什麼？</p></div><div class="ans"><strong>答案 (B)</strong><code>1 1 2 2 1 1 2 2</code></div><div class="why"><p class="sh">解析</p><p>先做 <code>each = 2</code> 得到 1 1 2 2，再把整段重複 <code>times = 2</code> 次：1 1 2 2 1 1 2 2。
+- (A) 只做了 times。
+- (C) 是 <code>each = 4</code>。
+- (D) 不是 rep 會產生的模式。</p></div></div></article><article class="q" id="q-s1-10-3" data-key="B" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris Q3"><div class="q-meta"><h4><a href="#q-s1-10-3">Q3</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">邏輯索引的循環</span></div><div class="q-text"><p>Let <code>a &lt;- c(10, 20, 30, 40, 50, 60)</code>. What does <code>a[c(TRUE, FALSE)]</code> return?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>10 20 30</code></span></li><li data-k="B"><b>(B)</b><span><code>10 30 50</code></span></li><li data-k="C"><b>(C)</b><span><code>20 40 60</code></span></li><li data-k="D"><b>(D)</b><span><code>10 40</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>a[c(TRUE, FALSE)]</code> 會得到什麼？</p></div><div class="ans"><strong>答案 (B)</strong><code>10 30 50</code></div><div class="why"><p class="sh">解析</p><p>邏輯向量比較短時會循環使用：TRUE FALSE TRUE FALSE TRUE FALSE，取第 1、3、5 個。
+- (A) 不是取前三個。
+- (C) 是 <code>a[c(FALSE, TRUE)]</code>。
+- (D) 是 <code>a[c(TRUE, FALSE, FALSE)]</code>。長度不同不會報錯，只會循環。</p></div></div></article><article class="q" id="q-s1-10-4" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris Q4"><div class="q-meta"><h4><a href="#q-s1-10-4">Q4</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">用 rep 產生數列</span></div><div class="q-text"><p>Use <code>rep()</code> to create the vector <code>3 3 3 2 2 2 1 1 1 3 3 3 2 2 2 1 1 1</code>.</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>用 <code>rep()</code> 產生這個向量。</p></div><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">rep</span><span class="p">(</span><span class="m">3</span><span class="o">:</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 3 3 3 2 2 2 1 1 1 3 3 3 2 2 2 1 1 1</code></pre></div><div class="why"><p class="sh">解析</p><p>看出規律：3、2、1 每個重複 3 次（each = 3），整段再重複 2 次（times = 2）。<code>3:1</code> 會產生遞減的 3 2 1。</p></div></div></article><article class="q" id="q-s1-10-5" data-key="C" data-label="1.10 助教課補充（9/24）：運算、rep、缺失值與 iris Q5"><div class="q-meta"><h4><a href="#q-s1-10-5">Q5</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">order 的意思</span></div><div class="q-text"><p>For <code>x &lt;- c(40, 10, 30)</code>, what does <code>order(x)</code> return?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>10 30 40</code></span></li><li data-k="B"><b>(B)</b><span><code>3 1 2</code></span></li><li data-k="C"><b>(C)</b><span><code>2 3 1</code></span></li><li data-k="D"><b>(D)</b><span><code>1 3 2</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>x &lt;- c(40, 10, 30)</code> 時，<code>order(x)</code> 是什麼？</p></div><div class="ans"><strong>答案 (C)</strong><code>2 3 1</code></div><div class="why"><p class="sh">解析</p><p>由小到大是 10、30、40，分別在原本的第 2、3、1 個位置。
+- (A) 是 <code>sort(x)</code>。
+- (B) 是 <code>rank(x)</code>：40 排第 3、10 排第 1、30 排第 2。
+- (D) 不是任何一個函數的結果。</p></div></div></article></section></section><section class="sec" id="s1-11" data-label="1.11 本章小結與課後練習"><h2><span class="num">1.11</span>本章小結與課後練習</h2><ul>
 <li><strong>向量</strong>：一維、同型別。<code>[ ]</code> 搭配位置、負號、邏輯條件取值；比較運算是向量化的。</li>
 <li><strong>矩陣／陣列</strong>：<code>[列, 行]</code>；<code>*</code> 是逐格相乘、<code>%*%</code> 是矩陣乘法；<code>t()</code> 轉置、<code>solve()</code> 反矩陣與解方程。</li>
 <li><strong>串列</strong>：可裝任何東西；<code>$</code> 和 <code>[[ ]]</code> 取內容、<code>[ ]</code> 取子串列；<code>[[ ]]</code> 裡的名稱要加引號。</li>
@@ -1062,6 +1439,7 @@
 <li><strong>排序</strong>：<code>sort()</code> 給值、<code>order()</code> 給位置、<code>rank()</code> 給名次；<code>which()</code>、<code>which.max()</code> 找位置。</li>
 <li><strong>讀寫檔</strong>：<code>read.csv()</code>、<code>write.csv(row.names = FALSE)</code>；注意工作目錄。</li>
 <li><strong>缺失值</strong>：<code>is.na()</code> 檢查、<code>na.rm = TRUE</code> 計算、<code>na.omit()</code> 刪除、插補要留意副作用。</li>
+<li><strong>助教課（1.10）</strong>：<code>%%</code> 求餘、<code>%/%</code> 求商；<code>rep()</code> 的 <code>each</code>、<code>times</code>；<code>sum(is.na(x))</code> 算缺失個數；<code>order(x, decreasing = TRUE)[1:3]</code> 取前三名。</li>
 </ul>
 <p>老師講義的課後練習與參考寫法：</p>
 <div class="code runnable"><button class="copy" type="button" aria-label="複製程式碼">複製</button><button class="run" type="button" aria-label="在網頁上執行這段程式">▶ 執行</button><span class="lang">R</span><pre><code><span class="c1"># 1. 1 到 100 的偶數</span>
@@ -1087,7 +1465,7 @@
 <nav class="pager" aria-label="上一頁與下一頁"><a class="next" href="ch02.html"><small>下一章 →</small>第 2 章　資料轉換與整理：tidyverse</a></nav></main>
 <footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
 <script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/search.js?v=69280221"></script>
-<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/search.js?v=80c4a30c"></script>
+<script src="assets/glossary.js?v=ddd38f4f"></script>
 <script src="assets/site.js?v=484e1572"></script>
 </body></html>
