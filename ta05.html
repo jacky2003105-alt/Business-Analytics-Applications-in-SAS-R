@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助教課 第 5 週（10/8） dplyr、tidyr 與 ggplot2｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=7041bb5d">
+
+</head><body data-page="ta05" data-mode="ta" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程、作業或助教課"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw">作業</a><a href="ta03.html" data-mode="ta" class=on>助教課</a></nav><label for="unitSelect">選擇週次</label><select id="unitSelect" aria-label="選擇週次"><option value="ta03.html">助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</option><option value="ta05.html" selected>助教課 第 5 週（10/8）　dplyr、tidyr 與 ggplot2</option><option value="ta07.html">助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</option><option value="ta09.html">助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</option><option value="ta10.html">助教課 第 10 週（11/12）　機器學習：分群與分類</option><option value="ta11.html">助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</option><option value="ta12.html">助教課 第 12 週（11/26）　中文文字探勘</option><option value="ta13.html">助教課 第 13 週（12/3）　社群網路分析</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>助教課</span><span class="sep">›</span><span>助教課 第 5 週（10/8）</span></nav><header class="ch-head"><p class=eyebrow>助教課 第 5 週（10/8）</p><h1>dplyr、tidyr 與 ggplot2</h1><p class="ch-meta"><span>6 節</span><span>練習題 11 題</span><span>閱讀約 30 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（6 節）</summary><ol><li><a href="#sT5-1"><span>T5.1</span>dplyr：六個動詞，一次一個</a></li><li><a href="#sT5-2"><span>T5.2</span>tidyr：寬資料與長資料</a></li><li><a href="#sT5-3"><span>T5.3</span>助教課練習 1：看劇資料 full.table</a></li><li><a href="#sT5-4"><span>T5.4</span>ggplot2：依變數型態選圖</a></li><li><a href="#sT5-5"><span>T5.5</span>雙變數與多變量</a></li><li><a href="#sT5-6"><span>T5.6</span>助教課練習 2：Airbnb 資料</a></li></ol></details></header>
+<div class="ch-intro"><p>這一頁整理第 5 週助教課（10/8）。前半段把<a class="xref" href="ch02.html#s2-2">第 2 章 2.2</a> 到 <a class="xref" href="ch02.html#s2-4">2.4 節</a>的 dplyr、tidyr 動詞再整理一次，後半段把<a class="xref" href="ch05.html">第 5 章</a> 5.2、<a class="xref" href="ch05.html#s5-3">5.3 節</a>整理成「看變數型態選圖」，最後各有一個練習。</p>
+<p>前半段用一份 12 筆的小型汽車資料示範（助教講義用 carsale 資料，筆記用助教課當場建立的版本，數字好算、每一步都看得到結果）。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">tibble</span><span class="p">(</span>
+<span class="w">  </span><span class="n">maker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span><span class="w"> </span><span class="s">"honda"</span><span class="p">,</span>
+<span class="w">            </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"bmw"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">,</span><span class="w"> </span><span class="s">"tesla"</span><span class="p">),</span>
+<span class="w">  </span><span class="n">year</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">2020</span><span class="p">,</span><span class="w"> </span><span class="m">2022</span><span class="p">,</span><span class="w"> </span><span class="m">2024</span><span class="p">,</span><span class="w"> </span><span class="m">2019</span><span class="p">,</span><span class="w"> </span><span class="m">2021</span><span class="p">,</span><span class="w"> </span><span class="m">2023</span><span class="p">,</span>
+<span class="w">            </span><span class="m">2020</span><span class="p">,</span><span class="w"> </span><span class="m">2022</span><span class="p">,</span><span class="w"> </span><span class="m">2024</span><span class="p">,</span><span class="w"> </span><span class="m">2021</span><span class="p">,</span><span class="w"> </span><span class="m">2023</span><span class="p">,</span><span class="w"> </span><span class="m">2025</span><span class="p">),</span>
+<span class="w">  </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">18000</span><span class="p">,</span><span class="w"> </span><span class="m">22000</span><span class="p">,</span><span class="w"> </span><span class="m">28000</span><span class="p">,</span><span class="w"> </span><span class="m">17000</span><span class="p">,</span><span class="w"> </span><span class="m">21000</span><span class="p">,</span><span class="w"> </span><span class="m">26000</span><span class="p">,</span>
+<span class="w">            </span><span class="m">35000</span><span class="p">,</span><span class="w"> </span><span class="m">42000</span><span class="p">,</span><span class="w"> </span><span class="m">50000</span><span class="p">,</span><span class="w"> </span><span class="m">38000</span><span class="p">,</span><span class="w"> </span><span class="m">45000</span><span class="p">,</span><span class="w"> </span><span class="m">55000</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">mydata</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 3
+##    maker   year price
+##    &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;
+##  1 toyota  2020 18000
+##  2 toyota  2022 22000
+##  3 toyota  2024 28000
+##  4 honda   2019 17000
+##  5 honda   2021 21000
+##  6 honda   2023 26000
+##  7 bmw     2020 35000
+##  8 bmw     2022 42000
+##  9 bmw     2024 50000
+## 10 tesla   2021 38000
+## 11 tesla   2023 45000
+## 12 tesla   2025 55000</code></pre>
+<table>
+<thead>
+<tr>
+<th>tidyverse <span class="gl" tabindex="0" role="button" data-g="套件">套件</span></th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dplyr</td>
+<td>資料篩選、轉換、摘要</td>
+</tr>
+<tr>
+<td>tidyr</td>
+<td>整理資料結構</td>
+</tr>
+<tr>
+<td>ggplot2</td>
+<td>資料視覺化</td>
+</tr>
+<tr>
+<td>readr</td>
+<td>讀取資料</td>
+</tr>
+<tr>
+<td>purrr</td>
+<td>重複套用<span class="gl" tabindex="0" role="button" data-g="函數">函數</span></td>
+</tr>
+<tr>
+<td>tibble</td>
+<td>比較現代的 data frame</td>
+</tr>
+</tbody>
+</table></div><section class="sec" id="sT5-1" data-label="T5.1 dplyr：六個動詞，一次一個"><h2><span class="num">T5.1</span>dplyr：六個動詞，一次一個</h2><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span><span class="n">maker</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"toyota"</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">20000</span><span class="p">)</span><span class="w">   </span><span class="c1"># 挑列：Toyota 且至少 2 萬</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 2 × 3
+##   maker   year price
+##   &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;
+## 1 toyota  2022 22000
+## 2 toyota  2024 28000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span><span class="w">              </span><span class="c1"># 挑欄</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 2
+##   maker  price
+##   &lt;chr&gt;  &lt;dbl&gt;
+## 1 toyota 18000
+## 2 toyota 22000
+## 3 toyota 28000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">mutate</span><span class="p">(</span><span class="n">price_k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">1000</span><span class="p">,</span><span class="w">                </span><span class="c1"># 新增欄：千元</span>
+<span class="w">                  </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2026</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span><span class="w">         </span><span class="c1"># 車齡</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 5
+##   maker   year price price_k   age
+##   &lt;chr&gt;  &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;
+## 1 toyota  2020 18000      18     6
+## 2 toyota  2022 22000      22     4
+## 3 toyota  2024 28000      28     2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">arrange</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="nf">desc</span><span class="p">(</span><span class="n">price</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">4</span><span class="p">)</span><span class="w">       </span><span class="c1"># 先依品牌、同品牌價格由高到低</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 3
+##   maker  year price
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 bmw    2024 50000
+## 2 bmw    2022 42000
+## 3 bmw    2020 35000
+## 4 honda  2023 26000</code></pre>
+<p>數字從哪來：<code>price_k</code> 的 <strong>1000</strong> 把元換成千元（18000 → 18）；<code>age</code> 的 <strong>2026</strong> 是現在的年份，2026 － 2020 ＝ 6 年。</p>
+<p><strong>分組與摘要</strong>：<code>group_by()</code> 自己不會改變數字，只是在資料上標記「之後每組各做一次」；真正算出結果的是後面的 <code>summarise()</code>。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">maker</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span>
+<span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w">                 </span><span class="c1"># 每組幾筆</span>
+<span class="w">    </span><span class="n">mean_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">price</span><span class="p">),</span>
+<span class="w">    </span><span class="n">min_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="n">price</span><span class="p">),</span>
+<span class="w">    </span><span class="n">max_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+<span class="w">  </span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 5
+##   maker      n mean_price min_price max_price
+##   &lt;chr&gt;  &lt;int&gt;      &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
+## 1 bmw        3     42333.     35000     50000
+## 2 honda      3     21333.     17000     26000
+## 3 tesla      3     46000      38000     55000
+## 4 toyota     3     22667.     18000     28000</code></pre>
+<p>數字從哪來：bmw 的平均 <strong>42333</strong> ＝ \((35000+42000+50000)\div3\)；<code>n()</code> 是每組的資料筆數，這份資料每個品牌都是 3 筆。</p>
+<p><strong>用 %&gt;% 串起來</strong>（助教的流程圖：Filter → Mutate → Arrange → Select）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">maker</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"toyota"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">mutate</span><span class="p">(</span><span class="n">price_k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">1000</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">arrange</span><span class="p">(</span><span class="nf">desc</span><span class="p">(</span><span class="n">price_k</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">maker</span><span class="p">,</span><span class="w"> </span><span class="n">year</span><span class="p">,</span><span class="w"> </span><span class="n">price_k</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 3
+##   maker   year price_k
+##   &lt;chr&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+## 1 toyota  2024      28
+## 2 toyota  2022      22
+## 3 toyota  2020      18</code></pre><section class="cc" id="cc-sT5-1"><h3 class="cc-h">練習題：T5.1 dplyr：六個動詞，一次一個</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-1-1" data-key="D" data-label="T5.1 dplyr：六個動詞，一次一個 Q1"><div class="q-meta"><h4><a href="#q-sT5-1-1">Q1</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">group_by 自己會做什麼</span></div><p class="q-hint">（HINT：<code>group_by()</code> 只是「做記號」，真正改變列數的是後面接的動詞）</p><div class="q-text"><p>What does <code>mydata %&gt;% group_by(maker)</code> do by itself, without <code>summarise()</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>It returns one row per maker with the mean of every column</span></li><li data-k="B"><b>(B)</b><span>It sorts the rows alphabetically by maker and drops duplicates</span></li><li data-k="C"><b>(C)</b><span>It deletes every column except the grouping column maker</span></li><li data-k="D"><b>(D)</b><span>It keeps all rows and only marks the data as grouped by maker</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>只寫 <code>group_by(maker)</code>、沒有接 <code>summarise()</code> 時，會做什麼？</p></div><div class="ans"><strong>答案 (D)</strong><p>It keeps all rows and only marks the data as grouped by maker</p></div><div class="why"><p class="sh">解析</p><p><code>group_by()</code> 只是加上分組標記，列數和數值都不變；之後接 <code>summarise()</code>、<code>mutate()</code> 時才會「每組各算一次」。
+- (A) 那是 <code>group_by()</code> 加 <code>summarise()</code> 的效果。
+- (B) 排序是 <code>arrange()</code>，去重是 <code>distinct()</code>。
+- (C) 刪欄位是 <code>select()</code>。</p></div></div></article><article class="q" id="q-sT5-1-2" data-label="T5.1 dplyr：六個動詞，一次一個 Q2"><div class="q-meta"><h4><a href="#q-sT5-1-2">Q2</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">分組摘要</span></div><p class="q-hint">（HINT：<code>group_by()</code> → <code>summarise()</code> 裡用 <code>n()</code> 和 <code>max()</code> → <code>arrange(desc())</code>）</p><div class="q-text"><p>Using <code>mydata</code> above, compute the number of cars and the highest price for each <code>maker</code>, sorted from the highest maximum price to the lowest.</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>用上面的 <code>mydata</code>，計算每個品牌的車數與最高價格，並依最高價格由高到低排序。</p></div><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">mydata</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">maker</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w"> </span><span class="n">max_price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="n">price</span><span class="p">))</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">arrange</span><span class="p">(</span><span class="nf">desc</span><span class="p">(</span><span class="n">max_price</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 3
+##   maker      n max_price
+##   &lt;chr&gt;  &lt;int&gt;     &lt;dbl&gt;
+## 1 tesla      3     55000
+## 2 bmw        3     50000
+## 3 toyota     3     28000
+## 4 honda      3     26000</code></pre></div><div class="why"><p class="sh">解析</p><p>先 <code>group_by(maker)</code>，<code>summarise()</code> 裡 <code>n()</code> 算筆數、<code>max()</code> 取最大值，最後 <code>arrange(desc())</code> 由大到小。tesla 的 55000 最高，排第一。</p></div></div></article></section></section><section class="sec" id="sT5-2" data-label="T5.2 tidyr：寬資料與長資料"><h2><span class="num">T5.2</span>tidyr：寬資料與長資料</h2><table>
+<thead>
+<tr>
+<th>新函數</th>
+<th>舊函數</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pivot_longer()</code></td>
+<td><code>gather()</code></td>
+<td>寬 → 長</td>
+</tr>
+<tr>
+<td><code>pivot_wider()</code></td>
+<td><code>spread()</code></td>
+<td>長 → 寬</td>
+</tr>
+<tr>
+<td><code>separate()</code></td>
+<td>—</td>
+<td>一欄拆成多欄</td>
+</tr>
+<tr>
+<td><code>unite()</code></td>
+<td>—</td>
+<td>多欄合成一欄</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">wide_sales</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">tibble</span><span class="p">(</span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2023`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="m">200</span><span class="p">,</span><span class="w"> </span><span class="m">150</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2024`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">120</span><span class="p">,</span><span class="w"> </span><span class="m">220</span><span class="p">,</span><span class="w"> </span><span class="m">180</span><span class="p">),</span>
+<span class="w">                     </span><span class="n">`2025`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">250</span><span class="p">,</span><span class="w"> </span><span class="m">210</span><span class="p">))</span>
+<span class="n">wide_sales</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 4
+##   store `2023` `2024` `2025`
+##   &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1 A        100    120    150
+## 2 B        200    220    250
+## 3 C        150    180    210</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">wide_sales</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">pivot_longer</span><span class="p">(</span><span class="n">cols</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">`2023`</span><span class="o">:</span><span class="n">`2025`</span><span class="p">,</span><span class="w">   </span><span class="c1"># 要整理的欄位</span>
+<span class="w">               </span><span class="n">names_to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"year"</span><span class="p">,</span><span class="w">      </span><span class="c1"># 原本的欄名 → 新變數 year</span>
+<span class="w">               </span><span class="n">values_to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sales"</span><span class="p">)</span><span class="w">    </span><span class="c1"># 原本格子裡的值 → 新變數 sales</span>
+<span class="n">long_sales</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 9 × 3
+##   store year  sales
+##   &lt;chr&gt; &lt;chr&gt; &lt;dbl&gt;
+## 1 A     2023    100
+## 2 A     2024    120
+## 3 A     2025    150
+## 4 B     2023    200
+## 5 B     2024    220
+## 6 B     2025    250
+## 7 C     2023    150
+## 8 C     2024    180
+## 9 C     2025    210</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">pivot_wider</span><span class="p">(</span><span class="n">names_from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">year</span><span class="p">,</span><span class="w">       </span><span class="c1"># year 的值 → 新的欄名</span>
+<span class="w">              </span><span class="n">values_from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sales</span><span class="p">)</span><span class="w">     </span><span class="c1"># sales 的值 → 填進格子</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 4
+##   store `2023` `2024` `2025`
+##   &lt;chr&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+## 1 A        100    120    150
+## 2 B        200    220    250
+## 3 C        150    180    210</code></pre>
+<p><strong>為什麼欄名要加反引號</strong>：<code>2023</code> 開頭是數字，不是合法的變數名稱，直接寫 <code>2023</code> 會被當成數字 2023。用反引號 <code>`2023`</code> 包起來，R 才知道它是欄位名稱。</p>
+<p>寬資料 3 列 × 3 個年份欄，轉成長資料是 \(3\times3=9\) 列：每一家店的每一年各一列。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">long_sales</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">unite</span><span class="p">(</span><span class="s">"store_year"</span><span class="p">,</span><span class="w"> </span><span class="n">store</span><span class="p">,</span><span class="w"> </span><span class="n">year</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 2
+##   store_year sales
+##   &lt;chr&gt;      &lt;dbl&gt;
+## 1 A_2023       100
+## 2 A_2024       120
+## 3 A_2025       150</code></pre>
+<p><code>unite()</code> 用底線把兩欄接成一欄（A 和 2023 變成 A_2023）；要拆回來用 <code>separate()</code>。</p><section class="cc" id="cc-sT5-2"><h3 class="cc-h">練習題：T5.2 tidyr：寬資料與長資料</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-2-1" data-key="A" data-label="T5.2 tidyr：寬資料與長資料 Q1"><div class="q-meta"><h4><a href="#q-sT5-2-1">Q1</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">pivot_longer 之後有幾列</span></div><p class="q-hint">（HINT：長資料是「每家店的每一年各一列」）</p><div class="q-text"><p>A wide table has 4 stores (rows) and sales columns for 5 years. After <code>pivot_longer()</code> on the 5 year columns, how many rows does the long table have?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>20</span></li><li data-k="B"><b>(B)</b><span>25</span></li><li data-k="C"><b>(C)</b><span>16</span></li><li data-k="D"><b>(D)</b><span>10</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>4 家店、5 個年份欄的寬資料，把 5 個年份欄轉長之後有幾列？</p></div><div class="ans"><strong>答案 (A)</strong><p>20</p></div><div class="why"><p class="sh">解析</p><p>長資料是「每家店的每一年一列」：\(4\times5=20\)。
+- (B) 是 \(5\times5\)，把店數也當成 5。
+- (C) 是 \(4\times4\)，把年份數也當成 4。
+- (D) 是 \(2\times5\)，少算了店數。</p></div></div></article></section></section><section class="sec" id="sT5-3" data-label="T5.3 助教課練習 1：看劇資料 full.table"><h2><span class="num">T5.3</span>助教課練習 1：看劇資料 full.table</h2><p>助教課的練習 1：</p>
+<ol>
+<li>分析 full.table，計算每部劇男生、女生的觀看次數。</li>
+<li>找出 iOS 系統的使用者，並針對這群客戶分析年紀、性別、所在地區、觀看次數。</li>
+</ol>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">load</span><span class="p">(</span><span class="s">"full.table"</span><span class="p">)</span>
+<span class="nf">dim</span><span class="p">(</span><span class="n">full.table</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 39 14</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">select</span><span class="p">(</span><span class="n">watch_id</span><span class="p">,</span><span class="w"> </span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">drama_name</span><span class="p">,</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">head</span><span class="p">(</span><span class="m">4</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 4 × 7
+##   watch_id user_id drama_name           device gender   age location
+##   &lt;chr&gt;    &lt;chr&gt;   &lt;chr&gt;                &lt;chr&gt;  &lt;chr&gt;  &lt;dbl&gt; &lt;chr&gt;   
+## 1 W0000001 U0001   The Flame&#x27;s Daughter iOS    male      24 Taipei  
+## 2 W0000036 U0015   House of Cards       Chrome male      37 Hsinchu 
+## 3 W0000002 U0001   The Flame&#x27;s Daughter iOS    male      24 Taipei  
+## 4 W0000035 U0013   Bromance             iOS    female    36 Taipei</code></pre>
+<p>每一列是<strong>一次觀看紀錄</strong>（watch_id 不重複），同一個使用者看很多次就會出現很多列。這一點決定了下面兩題的算法。</p><section class="cc" id="cc-sT5-3"><h3 class="cc-h">練習題：T5.3 助教課練習 1：看劇資料 full.table</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-3-1" data-label="T5.3 助教課練習 1：看劇資料 full.table Q1"><div class="q-meta"><h4><a href="#q-sT5-3-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">練習 1-1：每部劇男女的觀看次數</span></div><p class="q-hint">（HINT：依「劇」和「性別」兩個欄位 <code>group_by()</code>，再在 <code>summarise()</code> 裡用 <code>length(watch_id)</code>（或 <code>n()</code>）數筆數）</p><div class="q-text"><p>計算每部劇男生、女生各被觀看幾次。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">drama_id</span><span class="p">,</span><span class="w"> </span><span class="n">drama_name</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">watch_times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">watch_id</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 12 × 4
+## # Groups:   drama_id, drama_name [7]
+##    drama_id drama_name             gender watch_times
+##    &lt;chr&gt;    &lt;chr&gt;                  &lt;chr&gt;        &lt;int&gt;
+##  1 D00001   Descendants Of The Sun female           3
+##  2 D00001   Descendants Of The Sun male             5
+##  3 D00002   Bromance               female           1
+##  4 D00002   Bromance               male             2
+##  5 D00003   From 5 to 9            male             6
+##  6 D00004   The Flame&#x27;s Daughter   female           4
+##  7 D00004   The Flame&#x27;s Daughter   male             3
+##  8 D00005   House of Cards         female           3
+##  9 D00005   House of Cards         male             4
+## 10 D00006   She was Pretty         female           4
+## 11 D00006   She was Pretty         male             1
+## 12 D00007   I Should Not Love You  female           3</code></pre></div><div class="why"><p class="sh">解析</p><p>每一列是一次觀看，所以每一組裡有幾筆 <code>watch_id</code>，就是那部劇被那個性別看了幾次。<code>length(watch_id)</code> 也可以寫成 <code>n()</code>。group_by 放 <code>drama_id</code> 和 <code>drama_name</code> 兩個欄位，是為了結果同時顯示代碼和劇名。</p></div></div></article><article class="q" id="q-sT5-3-2" data-label="T5.3 助教課練習 1：看劇資料 full.table Q2"><div class="q-meta"><h4><a href="#q-sT5-3-2">Q2</a></h4><span class="q-kind">寫程式｜難</span><span class="q-title">練習 1-2：iOS 使用者的輪廓</span></div><p class="q-hint">（HINT：先 <code>filter(device == &quot;iOS&quot;)</code>，再把「一次觀看一列」變成「一個人一列」（<code>unique()</code> 或 <code>group_by(user_id, …)</code>），觀看次數用 <code>table()</code> 或 <code>n()</code> 算；最後對地區、性別用 <code>table()</code>，年齡用 <code>summary()</code>）</p><div class="q-text"><p>找出使用 iOS 的使用者，分析這群人的年齡、性別、所在地區與觀看次數。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">ios</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"iOS"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">select</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span>
+<span class="nf">nrow</span><span class="p">(</span><span class="n">ios</span><span class="p">)</span><span class="w">                         </span><span class="c1"># iOS 的觀看紀錄筆數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 17</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">ios_user</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">unique</span><span class="p">(</span><span class="n">ios</span><span class="p">)</span><span class="w">           </span><span class="c1"># 同一個人只留一列</span>
+<span class="nf">nrow</span><span class="p">(</span><span class="n">ios_user</span><span class="p">)</span><span class="w">                    </span><span class="c1"># iOS 使用者人數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="c1"># 每位使用者的觀看次數（助教用 table 再 left_join）</span>
+<span class="n">times</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as.data.frame</span><span class="p">(</span><span class="nf">table</span><span class="p">(</span><span class="n">ios</span><span class="o">$</span><span class="n">user_id</span><span class="p">))</span>
+<span class="nf">colnames</span><span class="p">(</span><span class="n">times</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"user_id"</span><span class="p">,</span><span class="w"> </span><span class="s">"watch_times"</span><span class="p">)</span>
+<span class="n">ios_user</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">ios_user</span><span class="w"> </span><span class="o">%&gt;%</span><span class="w"> </span><span class="nf">left_join</span><span class="p">(</span><span class="n">times</span><span class="p">,</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"user_id"</span><span class="p">)</span>
+<span class="n">ios_user</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 7 × 5
+##   user_id gender location   age watch_times
+##   &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt;    &lt;dbl&gt;       &lt;int&gt;
+## 1 U0001   male   Taipei      24           3
+## 2 U0013   female Taipei      36           2
+## 3 U0006   female Tainan      42           1
+## 4 U0009   male   Taipei      26           3
+## 5 U0003   female Hsinchu     37           2
+## 6 U0005   female Taipei      18           2
+## 7 U0010   female Yunlin      25           4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">location</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## Hsinchu  Tainan  Taipei  Yunlin 
+##       1       1       4       1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">gender</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## female   male 
+##      5      2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">summary</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">age</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    18.0    24.5    26.0    29.7    36.5    42.0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">ios_user</span><span class="o">$</span><span class="n">watch_times</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.429</code></pre>
+<p>用 dplyr 的寫法也可以一步做完（結果相同）：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">full.table</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">filter</span><span class="p">(</span><span class="n">device</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"iOS"</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">group_by</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span><span class="w"> </span><span class="n">gender</span><span class="p">,</span><span class="w"> </span><span class="n">location</span><span class="p">,</span><span class="w"> </span><span class="n">age</span><span class="p">)</span><span class="w"> </span><span class="o">%&gt;%</span>
+<span class="w">  </span><span class="nf">summarise</span><span class="p">(</span><span class="n">watch_times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">n</span><span class="p">(),</span><span class="w"> </span><span class="n">.groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"drop"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 7 × 5
+##   user_id gender location   age watch_times
+##   &lt;chr&gt;   &lt;chr&gt;  &lt;chr&gt;    &lt;dbl&gt;       &lt;int&gt;
+## 1 U0001   male   Taipei      24           3
+## 2 U0003   female Hsinchu     37           2
+## 3 U0005   female Taipei      18           2
+## 4 U0006   female Tainan      42           1
+## 5 U0009   male   Taipei      26           3
+## 6 U0010   female Yunlin      25           4
+## 7 U0013   female Taipei      36           2</code></pre></div><div class="why"><p class="sh">解析</p><p>讀結果：iOS 的觀看紀錄有 17 筆，但只來自 7 位使用者。7 人中女性 5 人、男性 2 人；4 人在臺北；年齡 18 到 42 歲，平均約 29.7 歲；平均每人看 \(17\div7\approx2.43\) 次（<code>mean(watch_times)</code> 的 2.429）。</p>
+<p><strong>為什麼要先 unique 再算</strong>：如果直接對 <code>ios</code> 算 <code>table(gender)</code>，看很多次的人會被重複計算，得到的是「觀看次數的性別分布」，不是「使用者的性別分布」。題目問的是「這類客戶」，所以要先把每個人變成一列。</p></div></div></article><article class="q" id="q-sT5-3-3" data-key="B" data-label="T5.3 助教課練習 1：看劇資料 full.table Q3"><div class="q-meta"><h4><a href="#q-sT5-3-3">Q3</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">先去重複再算人數</span></div><p class="q-hint">（HINT：每一列是一次觀看，同一個人看很多次就有很多列）</p><div class="q-text"><p>Each row of <code>full.table</code> is one viewing record. To count how many <strong>users</strong> in each location use iOS, which step is necessary before <code>table(location)</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Sort all of the rows by watch_id before counting</span></li><li data-k="B"><b>(B)</b><span>Keep one row per user, e.g. with <code>unique()</code></span></li><li data-k="C"><b>(C)</b><span>Convert age into a factor variable first</span></li><li data-k="D"><b>(D)</b><span>Add a column with the time of each viewing</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>full.table 每一列是一次觀看紀錄。要算各地區有幾位 iOS <strong>使用者</strong>，在 <code>table(location)</code> 之前必須先做什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>Keep one row per user, e.g. with <code>unique()</code></p></div><div class="why"><p class="sh">解析</p><p>同一個人看很多次會有很多列，不先去重複，算到的是觀看次數而不是人數。
+- (A) 排序不影響計數。
+- (C) 年齡和這一題無關。
+- (D) 加欄位不會減少重複。</p></div></div></article></section></section><section class="sec" id="sT5-4" data-label="T5.4 ggplot2：依變數型態選圖"><h2><span class="num">T5.4</span>ggplot2：依變數型態選圖</h2><p>助教課的後半段把 5.2、<a class="xref" href="ch05.html#s5-3">5.3 節</a>整理成一張「看變數型態選圖」的表，再示範每種圖的常用參數。</p>
+<table>
+<thead>
+<tr>
+<th>變數數量</th>
+<th>變數型態</th>
+<th>適合的圖形</th>
+<th>geom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單變數</td>
+<td>類別型</td>
+<td><span class="gl" tabindex="0" role="button" data-g="長條圖">長條圖</span></td>
+<td><code>geom_bar()</code></td>
+</tr>
+<tr>
+<td>單變數</td>
+<td>連續型</td>
+<td><span class="gl" tabindex="0" role="button" data-g="直方圖">直方圖</span>、密度圖</td>
+<td><code>geom_histogram()</code>、<code>geom_density()</code></td>
+</tr>
+<tr>
+<td>雙變數</td>
+<td>連續 × 連續</td>
+<td><span class="gl" tabindex="0" role="button" data-g="散佈圖">散佈圖</span></td>
+<td><code>geom_point()</code></td>
+</tr>
+<tr>
+<td>雙變數</td>
+<td>連續 × 類別</td>
+<td>箱型圖</td>
+<td><code>geom_boxplot()</code></td>
+</tr>
+<tr>
+<td>雙變數</td>
+<td>類別 × 類別</td>
+<td>長條圖</td>
+<td><code>geom_bar()</code></td>
+</tr>
+<tr>
+<td>多變量</td>
+<td>多個變數</td>
+<td>顏色、形狀、分面</td>
+<td><code>color</code>、<code>shape</code>、<code>facet_wrap()</code></td>
+</tr>
+<tr>
+<td>—</td>
+<td>時間變化</td>
+<td><span class="gl" tabindex="0" role="button" data-g="折線圖">折線圖</span></td>
+<td><code>geom_line()</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sT5-4-1">單變數</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_bar</span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w">                       </span><span class="c1"># width：柱寬</span>
+<span class="w">  </span><span class="nf">scale_fill_manual</span><span class="p">(</span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"setosa"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"olivedrab3"</span><span class="p">,</span>
+<span class="w">                               </span><span class="s">"versicolor"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"#084594"</span><span class="p">,</span>
+<span class="w">                               </span><span class="s">"virginica"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"lightsalmon4"</span><span class="p">))</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-13-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-13-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p><code>fill = Species</code> 放在 <code>aes()</code> 裡，是「<span class="gl" tabindex="0" role="button" data-g="依變數">依變數</span>上色」；<code>scale_fill_manual()</code> 再指定每個類別用哪個顏色。如果只是想全部同一個顏色，寫在 <code>aes()</code> 外面：<code>geom_bar(fill = &quot;steelblue&quot;)</code>。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_histogram</span><span class="p">(</span><span class="n">binwidth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.2</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"identity"</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-14-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-14-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bins</code></td>
+<td>分成幾組</td>
+</tr>
+<tr>
+<td><code>binwidth</code></td>
+<td>每組的寬度（和 bins 擇一；兩個都寫時以 binwidth 為準）</td>
+</tr>
+<tr>
+<td><code>position = &quot;identity&quot;</code></td>
+<td>各組直接疊在原本的位置（要搭配 <code>alpha</code> 才看得到被蓋住的部分）</td>
+</tr>
+<tr>
+<td><code>position = &quot;stack&quot;</code></td>
+<td>往上堆疊（預設）</td>
+</tr>
+<tr>
+<td><code>position = &quot;dodge&quot;</code></td>
+<td>並排</td>
+</tr>
+<tr>
+<td><code>position = &quot;fill&quot;</code></td>
+<td>堆疊，但每根柱子都撐到 100%，看比例</td>
+</tr>
+<tr>
+<td><code>alpha</code></td>
+<td>透明度，0 全透明、1 不透明</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Length</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_density</span><span class="p">(</span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"steelblue"</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-15-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-15-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p><strong>調色盤</strong>：<code>RColorBrewer</code> 套件提供現成的配色。<code>display.brewer.all()</code> 列出所有色盤，<code>brewer.pal(9, &quot;Blues&quot;)</code> 取出 Blues 色盤的 9 個顏色，<code>[4:6]</code> 取中間 3 個。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">RColorBrewer</span><span class="p">)</span>
+<span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_bar</span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">scale_fill_manual</span><span class="p">(</span><span class="n">values</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">brewer.pal</span><span class="p">(</span><span class="m">9</span><span class="p">,</span><span class="w"> </span><span class="s">"Blues"</span><span class="p">)[</span><span class="m">4</span><span class="o">:</span><span class="m">6</span><span class="p">])</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-16-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-16-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure><section class="cc" id="cc-sT5-4"><h3 class="cc-h">練習題：T5.4 ggplot2：依變數型態選圖</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-4-1" data-key="B" data-label="T5.4 ggplot2：依變數型態選圖 Q1"><div class="q-meta"><h4><a href="#q-sT5-4-1">Q1</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">選圖</span></div><p class="q-hint">（HINT：看變數型態：連續 × 類別）</p><div class="q-text"><p>You want to compare the distribution of a <strong>continuous</strong> variable across several <strong>groups</strong>. Which geom fits best?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>geom_point()</code></span></li><li data-k="B"><b>(B)</b><span><code>geom_boxplot()</code></span></li><li data-k="C"><b>(C)</b><span><code>geom_histogram()</code></span></li><li data-k="D"><b>(D)</b><span><code>geom_bar()</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>要比較一個連續變數在不同群組的分布，用哪一個 geom 最適合？</p></div><div class="ans"><strong>答案 (B)</strong><code>geom_boxplot()</code></div><div class="why"><p class="sh">解析</p><p>連續 × 類別用箱型圖，可以同時看各組的中位數、四分位距和離群值。
+- (A) 散佈圖是連續 × 連續。
+- (C) 直方圖看一個連續變數的分布，分組比較不如箱型圖清楚。
+- (D) 長條圖看類別的個數。</p></div></div></article></section></section><section class="sec" id="sT5-5" data-label="T5.5 雙變數與多變量"><h2><span class="num">T5.5</span>雙變數與多變量</h2><h3 id="sT5-5-1">雙變數</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_boxplot</span><span class="p">(</span><span class="n">width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.6</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-17-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-17-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">mtcars</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">factor</span><span class="p">(</span><span class="n">cyl</span><span class="p">),</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">factor</span><span class="p">(</span><span class="n">am</span><span class="p">)))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_bar</span><span class="p">(</span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"fill"</span><span class="p">)</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">labs</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"汽缸數"</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"比例"</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"變速箱（0 自排、1 手排）"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-18-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-18-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p><strong>為什麼要 factor()</strong>：mtcars 的 <code>cyl</code>（4、6、8）和 <code>am</code>（0、1）存成數字，ggplot2 會把它們當連續變數，<code>fill</code> 就變成漸層色、長條圖也不會分組。用 <code>factor()</code> 告訴它「這是類別」。<code>position = &quot;fill&quot;</code> 讓每根柱子都是 100%：8 缸車裡手排的比例最低。</p>
+<h3 id="sT5-5-2">多變量</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Width</span><span class="p">,</span><span class="w"> </span><span class="n">color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">,</span><span class="w"> </span><span class="n">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Species</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_point</span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.6</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-19-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-19-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">iris</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Length</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sepal.Width</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_point</span><span class="p">()</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">facet_wrap</span><span class="p">(</span><span class="o">~</span><span class="w"> </span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-20-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-20-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p>顏色和形狀把三個品種畫在同一張圖上比較；<code>facet_wrap(~ Species)</code> 把每個品種拆成一張小圖，品種之間的點不會互相遮住。</p><section class="cc" id="cc-sT5-5"><h3 class="cc-h">練習題：T5.5 雙變數與多變量</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-5-1" data-key="B" data-label="T5.5 雙變數與多變量 Q1"><div class="q-meta"><h4><a href="#q-sT5-5-1">Q1</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">position = &quot;fill&quot;</span></div><p class="q-hint">（HINT：想想 stack、dodge、fill 三種 position 的差別）</p><div class="q-text"><p>In <code>geom_bar(position = &quot;fill&quot;)</code>, what does the height of each bar show?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The count of each group stacked on top of each other in one bar</span></li><li data-k="B"><b>(B)</b><span>The share of each group, with every bar scaled to 100%</span></li><li data-k="C"><b>(C)</b><span>The counts of the groups placed side by side</span></li><li data-k="D"><b>(D)</b><span>The mean of the y variable within each group</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>geom_bar(position = &quot;fill&quot;)</code> 中，每根柱子的高度代表什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>The share of each group, with every bar scaled to 100%</p></div><div class="why"><p class="sh">解析</p><p>fill 會把每根柱子都撐到 1（100%），各段顯示比例，適合比較不同類別裡的組成。
+- (A) 是 stack（預設）。
+- (C) 是 dodge。
+- (D) 長條圖不算平均。</p></div></div></article><article class="q" id="q-sT5-5-2" data-key="A" data-label="T5.5 雙變數與多變量 Q2"><div class="q-meta"><h4><a href="#q-sT5-5-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">為什麼要 factor()</span></div><p class="q-hint">（HINT：數字欄位在 ggplot2 裡預設是連續變數）</p><div class="q-text"><p>Why do we write <code>fill = factor(am)</code> instead of <code>fill = am</code> when <code>am</code> is stored as 0/1?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>So that am is treated as categories, not a continuous scale</span></li><li data-k="B"><b>(B)</b><span>Because ggplot2 cannot draw numeric columns at all</span></li><li data-k="C"><b>(C)</b><span>Because factor() sorts the bars from the tallest to the shortest</span></li><li data-k="D"><b>(D)</b><span>So that missing values in am are removed before plotting</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>am</code> 存成 0、1 時，為什麼要寫 <code>fill = factor(am)</code>？</p></div><div class="ans"><strong>答案 (A)</strong><p>So that am is treated as categories, not a continuous scale</p></div><div class="why"><p class="sh">解析</p><p>數字會被當連續變數，顏色變成漸層、無法分組；<code>factor()</code> 把它變成類別。
+- (B) 數值欄可以畫，只是會當連續。
+- (C) factor 不會排序柱子。
+- (D) factor 不會刪除缺失值。</p></div></div></article></section></section><section class="sec" id="sT5-6" data-label="T5.6 助教課練習 2：Airbnb 資料"><h2><span class="num">T5.6</span>助教課練習 2：Airbnb 資料</h2><p>助教課的練習 2：</p>
+<ol>
+<li>使用 airbnb.table，繪製 Manhattan 的房價和評論數的散佈圖。</li>
+<li>使用 airbnb.table，繪製不同房屋類型占比的圓餅圖。</li>
+</ol>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">load</span><span class="p">(</span><span class="s">"airbnb.table"</span><span class="p">)</span>
+<span class="nf">dim</span><span class="p">(</span><span class="n">airbnb.table</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 48318    16</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">airbnb.table</span><span class="o">$</span><span class="n">room_type</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## Entire home/apt    Private room     Shared room       Woodhaven 
+##           25136           22030            1151               1</code></pre><section class="cc" id="cc-sT5-6"><h3 class="cc-h">練習題：T5.6 助教課練習 2：Airbnb 資料</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT5-6-1" data-label="T5.6 助教課練習 2：Airbnb 資料 Q1"><div class="q-meta"><h4><a href="#q-sT5-6-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">練習 2-1：Manhattan 房價與評論數</span></div><p class="q-hint">（HINT：先 <code>filter(neighbourhood_group == &quot;Manhattan&quot;)</code>；兩個都是連續變數 → <code>geom_point()</code>，點太多可以加 <code>alpha</code>）</p><div class="q-text"><p>畫出 Manhattan 房源的價格（price）與評論數（number_of_reviews）的散佈圖。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">Manhattan.table</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span><span class="n">airbnb.table</span><span class="p">,</span><span class="w"> </span><span class="n">neighbourhood_group</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Manhattan"</span><span class="p">)</span>
+<span class="nf">nrow</span><span class="p">(</span><span class="n">Manhattan.table</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 21404</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ggplot</span><span class="p">(</span><span class="n">Manhattan.table</span><span class="p">,</span><span class="w"> </span><span class="nf">aes</span><span class="p">(</span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">number_of_reviews</span><span class="p">))</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="nf">geom_point</span><span class="p">(</span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.3</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-22-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-22-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure></div><div class="why"><p class="sh">解析</p><p>大部分房源擠在左下角：價格低、評論也不多；評論很多的房源幾乎都在 1,000 美元以下，少數 5,000 到 10,000 美元的房源（右邊）評論都很少。價格分布很右偏，想看清楚左下角可以把橫軸取 log（<a class="xref" href="ch05.html#s5-5">第 5 章 5.5 節</a>）。</p></div></div></article><article class="q" id="q-sT5-6-2" data-label="T5.6 助教課練習 2：Airbnb 資料 Q2"><div class="q-meta"><h4><a href="#q-sT5-6-2">Q2</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">練習 2-2：房屋類型的圓餅圖</span></div><p class="q-hint">（HINT：<code>table()</code> 算每一類的筆數，<code>as.data.frame()</code> 變成表；百分比 ＝ 筆數 ÷ 總數 × 100，用 <code>paste()</code> 接上 "%"；畫圖用 base R 的 <code>pie()</code>，圖例用 <code>legend()</code>）</p><div class="q-text"><p>畫出各房屋類型（room_type）占比的圓餅圖，每一塊標上百分比。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">airbnb.table</span><span class="o">$</span><span class="n">room_type</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">c1</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as.data.frame</span><span class="p">(</span><span class="nf">table</span><span class="p">(</span><span class="n">airbnb.table</span><span class="o">$</span><span class="n">room_type</span><span class="p">))</span>
+<span class="n">c1</span>
+</code></pre></div>
+<pre class="out"><code>##              Var1  Freq
+## 1 Entire home/apt 25136
+## 2    Private room 22030
+## 3     Shared room  1151
+## 4       Woodhaven     1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">piepercent</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">paste</span><span class="p">(</span><span class="nf">round</span><span class="p">(</span><span class="m">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c1</span><span class="o">$</span><span class="n">Freq</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">c1</span><span class="o">$</span><span class="n">Freq</span><span class="p">),</span><span class="w"> </span><span class="m">2</span><span class="p">),</span><span class="w"> </span><span class="s">"%"</span><span class="p">)</span>
+<span class="n">piepercent</span>
+</code></pre></div>
+<pre class="out"><code>## [1] &quot;52.02 %&quot; &quot;45.59 %&quot; &quot;2.38 %&quot;  &quot;0 %&quot;</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">colors</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"pink"</span><span class="p">,</span><span class="w"> </span><span class="s">"lightyellow"</span><span class="p">,</span><span class="w"> </span><span class="s">"lightblue"</span><span class="p">,</span><span class="w"> </span><span class="s">"purple"</span><span class="p">)</span>
+<span class="nf">pie</span><span class="p">(</span><span class="n">c1</span><span class="o">$</span><span class="n">Freq</span><span class="p">,</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">piepercent</span><span class="p">,</span><span class="w"> </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"房屋類別"</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">colors</span><span class="p">,</span><span class="w"> </span><span class="n">cex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.8</span><span class="p">)</span>
+<span class="nf">legend</span><span class="p">(</span><span class="s">"topright"</span><span class="p">,</span><span class="w"> </span><span class="nf">as.character</span><span class="p">(</span><span class="n">c1</span><span class="o">$</span><span class="n">Var1</span><span class="p">),</span><span class="w"> </span><span class="n">cex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.7</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">colors</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta05-unnamed-chunk-24-1.png" target="_blank"><img src="assets/fig/ta05-unnamed-chunk-24-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure></div><div class="why"><p class="sh">解析</p><p>數字從哪來：每一類的百分比 ＝ 該類筆數 ÷ 總筆數 × 100，<code>round(…, 2)</code> 取到小數第 2 位。以整套房屋為例：</p>
+\[\frac{25{,}136}{48{,}318}\times100\approx52.02\%\]
+<p>第四類 <strong>Woodhaven</strong> 只有 1 筆：它是紐約皇后區的社區名稱，不是房屋類型，應該是資料輸入時欄位錯位，所以占比四捨五入是 0%。助教的程式準備 4 個顏色就是因為 <code>table()</code> 會列出這一類；正式分析前可以先 <code>filter(room_type != &quot;Woodhaven&quot;)</code> 把它拿掉。</p>
+<p><code>labels</code> 是每一塊旁邊顯示的文字；<code>legend()</code> 的 <code>fill</code> 要和 <code>pie()</code> 的 <code>col</code> 用同一組顏色，圖例才對得起來。也可以用 <code>rainbow(length(c1$Var1))</code> 自動產生和類別數一樣多的顏色。</p></div></div></article></section></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ta03.html"><small>← 上一週</small>助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</a><a class="next" href="ta07.html"><small>下一週 →</small>助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=31bec97d"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>

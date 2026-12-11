@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助教課 第 9 週（11/5） 迴歸、GLM、訓練／測試與 bootstrap｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=7041bb5d">
+
+</head><body data-page="ta09" data-mode="ta" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程、作業或助教課"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw">作業</a><a href="ta03.html" data-mode="ta" class=on>助教課</a></nav><label for="unitSelect">選擇週次</label><select id="unitSelect" aria-label="選擇週次"><option value="ta03.html">助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</option><option value="ta05.html">助教課 第 5 週（10/8）　dplyr、tidyr 與 ggplot2</option><option value="ta07.html">助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</option><option value="ta09.html" selected>助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</option><option value="ta10.html">助教課 第 10 週（11/12）　機器學習：分群與分類</option><option value="ta11.html">助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</option><option value="ta12.html">助教課 第 12 週（11/26）　中文文字探勘</option><option value="ta13.html">助教課 第 13 週（12/3）　社群網路分析</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>助教課</span><span class="sep">›</span><span>助教課 第 9 週（11/5）</span></nav><header class="ch-head"><p class=eyebrow>助教課 第 9 週（11/5）</p><h1>迴歸、GLM、訓練／測試與 bootstrap</h1><p class="ch-meta"><span>5 節</span><span>練習題 10 題</span><span>閱讀約 26 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（5 節）</summary><ol><li><a href="#sT9-1"><span>T9.1</span>線性迴歸：swiss 資料與 broom</a></li><li><a href="#sT9-2"><span>T9.2</span>Y 是 0／1：OLS 與邏輯斯迴歸</a></li><li><a href="#sT9-3"><span>T9.3</span>Y 是次數：Poisson 迴歸</a></li><li><a href="#sT9-4"><span>T9.4</span>訓練集、測試集與分類結果</a></li><li><a href="#sT9-5"><span>T9.5</span>Bootstrap：有放回抽樣估計標準誤</a></li></ol></details></header>
+<div class="ch-intro"><p>這一頁整理第 9 週助教課（11/5），把第 6 到 8 章串成一條線：先用線性迴歸配適連續的 Y，Y 是 0／1 時改用<span class="gl" tabindex="0" role="button" data-g="邏輯斯迴歸">邏輯斯迴歸</span>，Y 是次數時用 Poisson 迴歸；最後把資料切成訓練集與測試集，用<span class="gl" tabindex="0" role="button" data-g="混淆矩陣">混淆矩陣</span>、ROC／AUC 評估預測，並用 bootstrap 估計<span class="gl" tabindex="0" role="button" data-g="標準誤">標準誤</span>。</p>
+<table>
+<thead>
+<tr>
+<th>Y 的型態</th>
+<th>模型</th>
+<th>R <span class="gl" tabindex="0" role="button" data-g="函數">函數</span></th>
+<th>對應章節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>連續</td>
+<td>線性迴歸</td>
+<td><code>lm()</code></td>
+<td><a class="xref" href="ch06.html">第 6 章</a></td>
+</tr>
+<tr>
+<td>二元（0／1）</td>
+<td>邏輯斯迴歸</td>
+<td><code>glm(..., family = binomial)</code></td>
+<td><a class="xref" href="ch07.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>次數</td>
+<td>Poisson 迴歸</td>
+<td><code>glm(..., family = poisson)</code></td>
+<td><a class="xref" href="ch07.html">第 7 章</a></td>
+</tr>
+<tr>
+<td>次數且過度離散</td>
+<td>負二項<span class="gl" tabindex="0" role="button" data-g="迴歸">迴歸</span></td>
+<td><code>MASS::glm.nb()</code></td>
+<td><a class="xref" href="ch07.html">第 7 章</a></td>
+</tr>
+</tbody>
+</table></div><section class="sec" id="sT9-1" data-label="T9.1 線性迴歸：swiss 資料與 broom"><h2><span class="num">T9.1</span>線性迴歸：swiss 資料與 broom</h2><p>模型是 \(Y_i=\beta_0+\beta_1X_{i1}+\cdots+\beta_pX_{ip}+\varepsilon_i\)：\(\beta_j\) 是「控制其他變數後」\(X_j\) 和 \(Y\) 的線性關係，\(\varepsilon_i\) 是模型解釋不了的誤差，係數用最小平方法估計（讓<span class="gl" tabindex="0" role="button" data-g="殘差">殘差</span>平方和最小）。</p>
+<p><code>swiss</code> 是 R 內建資料：1888 年左右瑞士 47 個法語區，6 個變數都是百分比或指標。</p>
+<table>
+<thead>
+<tr>
+<th>變數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fertility</td>
+<td><span class="gl" tabindex="0" role="button" data-g="標準化">標準化</span>生育率指標（Y）</td>
+</tr>
+<tr>
+<td>Agriculture</td>
+<td>從事農業的男性比例（%）</td>
+</tr>
+<tr>
+<td>Examination</td>
+<td>陸軍考試拿到最高分的應徵者比例（%）</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>受過初等教育以上的比例（%）</td>
+</tr>
+<tr>
+<td>Catholic</td>
+<td>天主教人口比例（%）</td>
+</tr>
+<tr>
+<td>Infant.Mortality</td>
+<td>未滿 1 歲死亡的比例（%）</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">broom</span><span class="p">)</span>
+<span class="n">model1</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">lm</span><span class="p">(</span><span class="n">Fertility</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">Agriculture</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Examination</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Education</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Catholic</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Infant.Mortality</span><span class="p">,</span>
+<span class="w">             </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">swiss</span><span class="p">)</span>
+<span class="n">model2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">lm</span><span class="p">(</span><span class="n">Fertility</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">Education</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">swiss</span><span class="p">)</span>
+
+<span class="nf">tidy</span><span class="p">(</span><span class="n">model1</span><span class="p">)</span><span class="w">                 </span><span class="c1"># 每個係數一列：估計值、標準誤、t 值、p 值</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 6 × 5
+##   term             estimate std.error statistic     p.value
+##   &lt;chr&gt;               &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;
+## 1 (Intercept)        66.9     10.7         6.25 0.000000191
+## 2 Agriculture        -0.172    0.0703     -2.45 0.0187     
+## 3 Examination        -0.258    0.254      -1.02 0.315      
+## 4 Education          -0.871    0.183      -4.76 0.0000243  
+## 5 Catholic            0.104    0.0353      2.95 0.00519    
+## 6 Infant.Mortality    1.08     0.382       2.82 0.00734</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">glance</span><span class="p">(</span><span class="n">model1</span><span class="p">)[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">5</span><span class="p">]</span><span class="w">        </span><span class="c1"># 整個模型一列：R²、調整後 R²、σ、F、p 值</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 1 × 5
+##   r.squared adj.r.squared sigma statistic  p.value
+##       &lt;dbl&gt;         &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+## 1     0.707         0.671  7.17      19.8 5.59e-10</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">head</span><span class="p">(</span><span class="nf">augment</span><span class="p">(</span><span class="n">model1</span><span class="p">),</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">     </span><span class="c1"># 每筆觀測一列：配適值 .fitted、殘差 .resid …</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 3 × 13
+##   .rownames    Fertility Agriculture Examination Education Catholic
+##   &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;       &lt;int&gt;     &lt;int&gt;    &lt;dbl&gt;
+## 1 Courtelary        80.2        17            15        12     9.96
+## 2 Delemont          83.1        45.1           6         9    84.8 
+## 3 Franches-Mnt      92.5        39.7           5         5    93.4 
+## # ℹ 7 more variables: Infant.Mortality &lt;dbl&gt;, .fitted &lt;dbl&gt;,
+## #   .resid &lt;dbl&gt;, .hat &lt;dbl&gt;, .sigma &lt;dbl&gt;, .cooksd &lt;dbl&gt;,
+## #   .std.resid &lt;dbl&gt;</code></pre>
+<table>
+<thead>
+<tr>
+<th>broom 函數</th>
+<th>一列代表什麼</th>
+<th>常看的欄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tidy()</code></td>
+<td>一個係數</td>
+<td>estimate、std.error、p.value</td>
+</tr>
+<tr>
+<td><code>glance()</code></td>
+<td>整個模型</td>
+<td>r.squared、adj.r.squared、<span class="gl" tabindex="0" role="button" data-g="AIC">AIC</span></td>
+</tr>
+<tr>
+<td><code>augment()</code></td>
+<td>一筆觀測</td>
+<td>.fitted、.resid</td>
+</tr>
+</tbody>
+</table>
+<p>讀結果：Education 的係數 −0.871，代表其他變數不變時，受教育比例多 1 個百分點，生育率指標平均低約 0.87，<span class="gl" tabindex="0" role="button" data-g="p 值">p 值</span>約 0.00002 很<span class="gl" tabindex="0" role="button" data-g="顯著">顯著</span>；Examination 的 p 值 0.315，控制其他變數後不顯著。\(R^2=0.707\)：五個變數解釋了生育率約 71% 的變異。只用 Education 的 <code>model2</code>，\(R^2\) 只有 0.44。</p>
+<p><strong>stargazer</strong> 把一個或多個模型排成論文常見的表格（助教示範用 <code>type = &quot;text&quot;</code> 印在 Console）。網站的執行環境沒有安裝 stargazer，下面這段沒有實際執行，自己電腦上 <code>install.packages(&quot;stargazer&quot;)</code> 後就能跑：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">stargazer</span><span class="p">)</span>
+<span class="nf">stargazer</span><span class="p">(</span><span class="n">model1</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"text"</span><span class="p">)</span><span class="w">            </span><span class="c1"># 一個模型</span>
+<span class="nf">stargazer</span><span class="p">(</span><span class="n">model1</span><span class="p">,</span><span class="w"> </span><span class="n">model2</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"text"</span><span class="p">)</span><span class="w">    </span><span class="c1"># 兩個模型並排比較</span>
+</code></pre></div>
+<h3 id="sT9-1-1">殘差診斷</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">par</span><span class="p">(</span><span class="n">mfrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">))</span><span class="w">   </span><span class="c1"># 畫布切成 2 × 2，一次放 4 張圖</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">model1</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta09-unnamed-chunk-4-1.png" target="_blank"><img src="assets/fig/ta09-unnamed-chunk-4-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">par</span><span class="p">(</span><span class="n">mfrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">))</span><span class="w">   </span><span class="c1"># 畫完改回一張</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>圖</th>
+<th>看什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Residuals vs Fitted</td>
+<td>線性關係：點應該在 0 上下隨機散開，沒有彎曲的趨勢</td>
+</tr>
+<tr>
+<td>Normal Q-Q</td>
+<td>殘差常態性：點應該貼著對角線</td>
+</tr>
+<tr>
+<td>Scale-Location</td>
+<td><span class="gl" tabindex="0" role="button" data-g="變異數">變異數</span>是否固定：紅線應該大致水平</td>
+</tr>
+<tr>
+<td>Residuals vs Leverage</td>
+<td>有沒有影響力大的觀測值：落在 Cook's distance 虛線外的點要留意</td>
+</tr>
+</tbody>
+</table><section class="cc" id="cc-sT9-1"><h3 class="cc-h">練習題：T9.1 線性迴歸：swiss 資料與 broom</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT9-1-1" data-label="T9.1 線性迴歸：swiss 資料與 broom Q1"><div class="q-meta"><h4><a href="#q-sT9-1-1">Q1</a></h4><span class="q-kind">寫程式｜易</span><span class="q-title">用 broom 取出 R²</span></div><p class="q-hint">（HINT：<code>glance()</code> 回傳一列的資料框，用 <code>$r.squared</code> 取欄位）</p><div class="q-text"><p>用 <code>glance()</code> 分別取出 <code>model1</code> 與 <code>model2</code> 的 \(R^2\) 和調整後 \(R^2\)。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">glance</span><span class="p">(</span><span class="n">model1</span><span class="p">)[,</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"r.squared"</span><span class="p">,</span><span class="w"> </span><span class="s">"adj.r.squared"</span><span class="p">)]</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 1 × 2
+##   r.squared adj.r.squared
+##       &lt;dbl&gt;         &lt;dbl&gt;
+## 1     0.707         0.671</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">glance</span><span class="p">(</span><span class="n">model2</span><span class="p">)[,</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"r.squared"</span><span class="p">,</span><span class="w"> </span><span class="s">"adj.r.squared"</span><span class="p">)]</span>
+</code></pre></div>
+<pre class="out"><code>## # A tibble: 1 × 2
+##   r.squared adj.r.squared
+##       &lt;dbl&gt;         &lt;dbl&gt;
+## 1     0.441         0.428</code></pre></div><div class="why"><p class="sh">解析</p><p>model1 的 \(R^2\) 0.707、調整後 0.671；model2 只有 0.441、0.428。多放變數 \(R^2\) 一定不會變小，調整後 \(R^2\) 會扣掉變數個數的懲罰，比較不同變數個數的模型時看它比較公平（<a class="xref" href="ch06.html">第 6 章</a>）。</p></div></div></article><article class="q" id="q-sT9-1-2" data-key="C" data-label="T9.1 線性迴歸：swiss 資料與 broom Q2"><div class="q-meta"><h4><a href="#q-sT9-1-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">broom 三個函數</span></div><p class="q-hint">（HINT：想想「一列代表什麼」：係數、模型、觀測值）</p><div class="q-text"><p>Which broom function returns one row per observation with fitted values and residuals?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>tidy()</code></span></li><li data-k="B"><b>(B)</b><span><code>glance()</code></span></li><li data-k="C"><b>(C)</b><span><code>augment()</code></span></li><li data-k="D"><b>(D)</b><span><code>summary()</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>哪一個 broom 函數每筆觀測一列，附上配適值與殘差？</p></div><div class="ans"><strong>答案 (C)</strong><code>augment()</code></div><div class="why"><p class="sh">解析</p><p>augment 把 <code>.fitted</code>、<code>.resid</code> 加到原資料旁邊。
+- (A) tidy 每個係數一列。
+- (B) glance 整個模型一列。
+- (D) summary 是 base R 的文字輸出，不是 broom。</p></div></div></article></section></section><section class="sec" id="sT9-2" data-label="T9.2 Y 是 0／1：OLS 與邏輯斯迴歸"><h2><span class="num">T9.2</span>Y 是 0／1：OLS 與邏輯斯迴歸</h2><p><code>Default</code> 是 ISLR <span class="gl" tabindex="0" role="button" data-g="套件">套件</span>的模擬資料：10,000 位信用卡用戶是否違約。助教用的 ISLR2 是第二版，<code>Default</code> 這份資料兩版相同，網站用已安裝的 ISLR。</p>
+<table>
+<thead>
+<tr>
+<th>變數</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>是否違約（Yes／No）</td>
+</tr>
+<tr>
+<td>student</td>
+<td>是否為學生</td>
+</tr>
+<tr>
+<td>balance</td>
+<td>信用卡平均餘額</td>
+</tr>
+<tr>
+<td>income</td>
+<td>年收入</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">ISLR</span><span class="p">)</span>
+<span class="nf">head</span><span class="p">(</span><span class="n">Default</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##   default student balance income
+## 1      No      No   729.5  44362
+## 2      No     Yes   817.2  12106
+## 3      No      No  1073.5  31767</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">Default</span><span class="o">$</span><span class="n">default</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## 
+##   No  Yes 
+## 9667  333</code></pre>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">助教程式的 lm(default ~ balance) 要先把 Y 換成 0／1</strong><p><code>default</code> 是<span class="gl" tabindex="0" role="button" data-g="因子">因子</span>（No／Yes），直接放進 <code>lm()</code> 會出現兩個 warning，R 其實是拿因子的內部代碼 1、2 在算，預測值落在 0.92 到 1.27，不是機率。要比較 OLS 和邏輯斯迴歸，先做一個數值的 0／1 欄位。</p></div>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">Default</span><span class="o">$</span><span class="n">y</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as.numeric</span><span class="p">(</span><span class="n">Default</span><span class="o">$</span><span class="n">default</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">)</span><span class="w">   </span><span class="c1"># Yes → 1，No → 0</span>
+<span class="n">model_ols</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">lm</span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">balance</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Default</span><span class="p">)</span>
+<span class="n">model_logit</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">glm</span><span class="p">(</span><span class="n">default</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">balance</span><span class="p">,</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">binomial</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Default</span><span class="p">)</span>
+
+<span class="nf">range</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_ols</span><span class="p">))</span><span class="w">                       </span><span class="c1"># OLS：會跑出負的「機率」</span>
+</code></pre></div>
+<pre class="out"><code>## [1] -0.07519  0.26953</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_ols</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w">                     </span><span class="c1"># 有幾筆小於 0</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3123</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">range</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_logit</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">))</span><span class="w">  </span><span class="c1"># logit：一定在 0 到 1 之間</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.00002367 0.98100811</code></pre>
+<p>OLS 是一條直線，餘額低的人預測值小於 0（有 3,123 筆），沒辦法當機率解讀。邏輯斯迴歸用 logistic 函數把 \(X\beta\) 壓到 0 和 1 之間：</p>
+\[p=\frac{e^{X\beta}}{1+e^{X\beta}}\quad\Longleftrightarrow\quad \log\frac{p}{1-p}=X\beta\]
+<p><code>predict(…, type = &quot;response&quot;)</code> 回傳機率 \(p\)；不加 type 回傳的是 \(\log\frac{p}{1-p}\)（log-odds）。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">coef</span><span class="p">(</span><span class="n">model_logit</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept)     balance 
+##  -10.651331    0.005499</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">exp</span><span class="p">(</span><span class="nf">coef</span><span class="p">(</span><span class="n">model_logit</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept)     balance 
+##  0.00002367  1.00551406</code></pre>
+<p>數字從哪來：balance 的係數 0.0055 是 log-odds 的變化，取指數 \(e^{0.0055}\approx1.0055\)，代表餘額每多 1 元，違約的<strong><span class="gl" tabindex="0" role="button" data-g="勝算">勝算</span></strong>（odds）變成 1.0055 倍；多 100 元就是 \(e^{0.0055\times100}=e^{0.55}\approx1.73\) 倍。</p>
+<h3 id="sT9-2-1">GLM 的三個部分</h3>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>意思</th>
+<th>邏輯斯迴歸</th>
+<th>Poisson 迴歸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random component</td>
+<td>Y 的<span class="gl" tabindex="0" role="button" data-g="機率分配">機率分配</span></td>
+<td><span class="gl" tabindex="0" role="button" data-g="二項分配">二項分配</span></td>
+<td>Poisson 分配</td>
+</tr>
+<tr>
+<td>Systematic component</td>
+<td>線性預測子 \(\eta=X\beta\)</td>
+<td>同左</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>Link function</td>
+<td>\(g(\mu)=\eta\)</td>
+<td>logit</td>
+<td>log</td>
+</tr>
+</tbody>
+</table>
+<p>線性迴歸也是 GLM 的特例：<span class="gl" tabindex="0" role="button" data-g="常態分配">常態分配</span>、identity link（\(g(\mu)=\mu\)）。</p>
+<h3 id="sT9-2-2">ROC 與 AUC</h3>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">pROC</span><span class="p">)</span>
+<span class="n">prob</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">model_logit</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">)</span>
+<span class="n">roc_obj</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">roc</span><span class="p">(</span><span class="n">Default</span><span class="o">$</span><span class="n">default</span><span class="p">,</span><span class="w"> </span><span class="n">prob</span><span class="p">)</span><span class="w">   </span><span class="c1"># 第 1 個放實際類別、第 2 個放預測機率</span>
+<span class="n">roc_obj</span><span class="o">$</span><span class="n">auc</span>
+</code></pre></div>
+<pre class="out"><code>## Area under the curve: 0.948</code></pre>
+<p>ROC 曲線把每一個 cutoff 的（1 − <span class="gl" tabindex="0" role="button" data-g="特異度">特異度</span>，<span class="gl" tabindex="0" role="button" data-g="敏感度">敏感度</span>）畫成一條線；AUC 是曲線下面積，越接近 1 分類能力越好，0.5 等於亂猜。只用 balance 一個變數，AUC 就有 0.948。</p><section class="cc" id="cc-sT9-2"><h3 class="cc-h">練習題：T9.2 Y 是 0／1：OLS 與邏輯斯迴歸</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT9-2-1" data-label="T9.2 Y 是 0／1：OLS 與邏輯斯迴歸 Q1"><div class="q-meta"><h4><a href="#q-sT9-2-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">加上 student 的邏輯斯迴歸</span></div><p class="q-hint">（HINT：<code>glm(default ~ balance + student, family = binomial, data = Default)</code>，係數用 <code>exp()</code> 換成勝算比）</p><div class="q-text"><p>配適 <code>default ~ balance + student</code> 的邏輯斯迴歸，印出勝算比，並說明 studentYes 的意思。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">m_bs</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">glm</span><span class="p">(</span><span class="n">default</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">balance</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">student</span><span class="p">,</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">binomial</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Default</span><span class="p">)</span>
+<span class="nf">round</span><span class="p">(</span><span class="nf">exp</span><span class="p">(</span><span class="nf">coef</span><span class="p">(</span><span class="n">m_bs</span><span class="p">)),</span><span class="w"> </span><span class="m">4</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept)     balance  studentYes 
+##      0.0000      1.0058      0.4893</code></pre></div><div class="why"><p class="sh">解析</p><p>studentYes 的勝算比約 0.48：<strong>餘額相同時</strong>，學生的違約勝算只有非學生的一半左右。學生的平均餘額比較高，所以不控制 balance 時，學生看起來反而比較會違約（<a class="xref" href="ch07.html">第 7 章</a>）。</p></div></div></article><article class="q" id="q-sT9-2-2" data-key="B" data-label="T9.2 Y 是 0／1：OLS 與邏輯斯迴歸 Q2"><div class="q-meta"><h4><a href="#q-sT9-2-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">type = &quot;response&quot;</span></div><p class="q-hint">（HINT：邏輯斯迴歸的線性部分是 log-odds，response 尺度才是機率）</p><div class="q-text"><p>For a logistic regression <code>m</code>, what does <code>predict(m, type = &quot;response&quot;)</code> return?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The log-odds of each observation</span></li><li data-k="B"><b>(B)</b><span>The predicted probability that Y = 1</span></li><li data-k="C"><b>(C)</b><span>The predicted class labels Yes or No</span></li><li data-k="D"><b>(D)</b><span>The residual of each observation</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>邏輯斯迴歸 <code>predict(m, type = &quot;response&quot;)</code> 回傳什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>The predicted probability that Y = 1</p></div><div class="why"><p class="sh">解析</p><p>response 尺度就是機率 \(p\)。
+- (A) 不加 type（預設 "link"）才是 log-odds。
+- (C) 類別要自己用 cutoff 轉。
+- (D) 殘差用 <code>residuals()</code>。</p></div></div></article><article class="q" id="q-sT9-2-3" data-key="C" data-label="T9.2 Y 是 0／1：OLS 與邏輯斯迴歸 Q3"><div class="q-meta"><h4><a href="#q-sT9-2-3">Q3</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">AUC 的意思</span></div><p class="q-hint">（HINT：AUC = 0.5 等於沒有區分能力）</p><div class="q-text"><p>Which AUC value indicates the best ability to separate defaulters from non-defaulters?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>0.50</code></span></li><li data-k="B"><b>(B)</b><span><code>0.65</code></span></li><li data-k="C"><b>(C)</b><span><code>0.95</code></span></li><li data-k="D"><b>(D)</b><span><code>0.30</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>哪一個 AUC 代表區分違約與不違約的能力最好？</p></div><div class="ans"><strong>答案 (C)</strong><code>0.95</code></div><div class="why"><p class="sh">解析</p><p>AUC 越接近 1 越好。
+- (A) 0.5 等於亂猜。
+- (B) 有一點區分能力，但不如 0.95。
+- (D) 低於 0.5 表示方向弄反了，把預測反過來反而比較好。</p></div></div></article></section></section><section class="sec" id="sT9-3" data-label="T9.3 Y 是次數：Poisson 迴歸"><h2><span class="num">T9.3</span>Y 是次數：Poisson 迴歸</h2><p>次數資料（事故次數、看診次數、每小時租車數）是 0、1、2…的非負整數，用 Poisson 迴歸：</p>
+\[Y_i\sim\text{Poisson}(\mu_i)\]
+\[\log(\mu_i)=X_i\beta\ \Longrightarrow\ \mu_i=e^{X_i\beta}\]
+<p>log 連結讓預測值一定是正的。係數要取指數解讀：若 \(\beta_j=0.2\)，\(e^{0.2}\approx1.221\)，代表 \(X_j\) 多 1 單位，期望次數變成原來的 1.221 倍（多約 22%）。</p>
+<p>助教用 ISLR2 的 <code>Bikeshare</code>（華盛頓特區每小時的共享單車租借數）比較 OLS 與 Poisson。網站的執行環境沒有 ISLR2，這段沒有實際執行：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">ISLR2</span><span class="p">)</span>
+<span class="nf">data</span><span class="p">(</span><span class="n">Bikeshare</span><span class="p">)</span>
+<span class="c1"># bikers：每小時租借數；hr：小時；workingday：是否工作日；weathersit：天氣；temp：溫度；hum：濕度</span>
+<span class="n">model_ols</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">lm</span><span class="p">(</span><span class="n">bikers</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">hr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">workingday</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">weathersit</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">hum</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bikeshare</span><span class="p">)</span>
+<span class="n">model_pois</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">glm</span><span class="p">(</span><span class="n">bikers</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">hr</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">workingday</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">weathersit</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">temp</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">hum</span><span class="p">,</span>
+<span class="w">                  </span><span class="n">family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">poisson</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bikeshare</span><span class="p">)</span>
+<span class="nf">range</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_ols</span><span class="p">))</span><span class="w">                        </span><span class="c1"># OLS 可能預測出負的租借數</span>
+<span class="nf">range</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_pois</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">))</span><span class="w">    </span><span class="c1"># Poisson 一定大於 0</span>
+</code></pre></div>
+<p>下面改用 R 內建的 <code>warpbreaks</code>（54 次織布機實驗的斷線次數，羊毛種類 wool 是 A／B，張力 tension 是 L／M／H）示範同樣的寫法：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">model_pois</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">glm</span><span class="p">(</span><span class="n">breaks</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">wool</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tension</span><span class="p">,</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">poisson</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">warpbreaks</span><span class="p">)</span>
+<span class="nf">coef</span><span class="p">(</span><span class="n">model_pois</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept)       woolB    tensionM    tensionH 
+##      3.6920     -0.2060     -0.3213     -0.5185</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">exp</span><span class="p">(</span><span class="nf">coef</span><span class="p">(</span><span class="n">model_pois</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept)       woolB    tensionM    tensionH 
+##     40.1235      0.8138      0.7252      0.5954</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">range</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_pois</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 19.44 40.12</code></pre>
+<p>數字從哪來：基準組是羊毛 A、低張力 L，平均斷線 \(e^{3.692}\approx40.1\) 次；tensionH 的係數 −0.518，\(e^{-0.518}\approx0.595\)，代表高張力的斷線次數約是低張力的 0.6 倍。預測值最小是羊毛 B、高張力：\(40.12\times0.814\times0.595\approx19.4\)。</p>
+<div class="box key"><span class="tag">重點</span><strong class="bt">什麼時候換負二項</strong><p>Poisson 假設平均數等於變異數。實際資料的變異數常常大很多（過度離散，overdispersion），標準誤會被低估，這時改用 <code>MASS::glm.nb()</code>。分析「比率」（例如每千人的事故數）時，要用 offset 放入暴露量（<a class="xref" href="ch07.html">第 7 章</a>）。</p></div><section class="cc" id="cc-sT9-3"><h3 class="cc-h">練習題：T9.3 Y 是次數：Poisson 迴歸</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT9-3-1" data-label="T9.3 Y 是次數：Poisson 迴歸 Q1"><div class="q-meta"><h4><a href="#q-sT9-3-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">Poisson 迴歸的預測</span></div><p class="q-hint">（HINT：<code>predict(模型, newdata = data.frame(...), type = &quot;response&quot;)</code>；newdata 的欄名和類別要和原資料一樣）</p><div class="q-text"><p>用上面的 <code>model_pois</code>，預測羊毛 A、中張力（M）的平均斷線次數，並用係數驗算。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">predict</span><span class="p">(</span><span class="n">model_pois</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span><span class="n">wool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="n">tension</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"M"</span><span class="p">),</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    1 
+## 29.1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">exp</span><span class="p">(</span><span class="nf">coef</span><span class="p">(</span><span class="n">model_pois</span><span class="p">)[</span><span class="s">"(Intercept)"</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nf">coef</span><span class="p">(</span><span class="n">model_pois</span><span class="p">)[</span><span class="s">"tensionM"</span><span class="p">])</span>
+</code></pre></div>
+<pre class="out"><code>## (Intercept) 
+##        29.1</code></pre></div><div class="why"><p class="sh">解析</p><p>數字從哪來：\(e^{3.692-0.321}=e^{3.371}\approx29.1\)。也可以想成基準 40.12 乘上 tensionM 的倍數 0.725：\(40.12\times0.725\approx29.1\)。</p></div></div></article></section></section><section class="sec" id="sT9-4" data-label="T9.4 訓練集、測試集與分類結果"><h2><span class="num">T9.4</span>訓練集、測試集與分類結果</h2><p>同一份資料既拿來配適、又拿來評估，會高估模型的表現。把資料切開：<strong><span class="gl" tabindex="0" role="button" data-g="訓練集">訓練集</span></strong>（training）配適模型，<strong><span class="gl" tabindex="0" role="button" data-g="測試集">測試集</span></strong>（test）評估預測。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">123</span><span class="p">)</span>
+<span class="n">n</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">nrow</span><span class="p">(</span><span class="n">Default</span><span class="p">)</span>
+<span class="n">train_id</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.7</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w">   </span><span class="c1"># 隨機抽 70% 的列號</span>
+<span class="n">train</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">Default</span><span class="p">[</span><span class="n">train_id</span><span class="p">,</span><span class="w"> </span><span class="p">]</span>
+<span class="n">test</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">Default</span><span class="p">[</span><span class="o">-</span><span class="n">train_id</span><span class="p">,</span><span class="w"> </span><span class="p">]</span><span class="w">             </span><span class="c1"># 負號：剩下的 30%</span>
+<span class="nf">c</span><span class="p">(</span><span class="nf">nrow</span><span class="p">(</span><span class="n">train</span><span class="p">),</span><span class="w"> </span><span class="nf">nrow</span><span class="p">(</span><span class="n">test</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 7000 3000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">model</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">glm</span><span class="p">(</span><span class="n">default</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">balance</span><span class="p">,</span><span class="w"> </span><span class="n">family</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">binomial</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">train</span><span class="p">)</span><span class="w">   </span><span class="c1"># 只用訓練集</span>
+<span class="n">prob</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"response"</span><span class="p">)</span><span class="w">          </span><span class="c1"># 測試集的機率</span>
+<span class="n">pred</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">ifelse</span><span class="p">(</span><span class="n">prob</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">0.05</span><span class="p">,</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">,</span><span class="w"> </span><span class="s">"No"</span><span class="p">)</span><span class="w">                          </span><span class="c1"># cutoff = 0.05</span>
+<span class="nf">table</span><span class="p">(</span><span class="n">Predicted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pred</span><span class="p">,</span><span class="w"> </span><span class="n">Actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test</span><span class="o">$</span><span class="n">default</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##          Actual
+## Predicted   No  Yes
+##       No  2593   16
+##       Yes  307   84</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">pred</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">test</span><span class="o">$</span><span class="n">default</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.8923</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>實際 Yes</th>
+<th>實際 No</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>預測 Yes</td>
+<td>TP</td>
+<td>FP</td>
+</tr>
+<tr>
+<td>預測 No</td>
+<td>FN</td>
+<td>TN</td>
+</tr>
+</tbody>
+</table>
+\[\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}\]
+\[\text{Sensitivity}=\frac{TP}{TP+FN}\]
+\[\text{Specificity}=\frac{TN}{TN+FP}\]
+<p>數字從哪來（上面的表）：TP = 84、FN = 16、TN = 2,593、FP = 307。</p>
+<ul>
+<li>Accuracy \(=\dfrac{84+2593}{3000}\approx0.892\)</li>
+<li>Sensitivity \(=\dfrac{84}{84+16}=0.84\)：真的違約的 100 人抓到 84 人</li>
+<li>Specificity \(=\dfrac{2593}{2593+307}\approx0.894\)</li>
+</ul>
+<p><code>caret::confusionMatrix()</code> 一次算好，<code>positive = &quot;Yes&quot;</code> 指定哪一類是「陽性」：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">caret</span><span class="p">)</span>
+<span class="n">pred</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">factor</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span><span class="w"> </span><span class="n">levels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"No"</span><span class="p">,</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">))</span><span class="w">   </span><span class="c1"># 預測和實際要是同樣 levels 的因子</span>
+<span class="nf">confusionMatrix</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span><span class="w"> </span><span class="n">test</span><span class="o">$</span><span class="n">default</span><span class="p">,</span><span class="w"> </span><span class="n">positive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## Confusion Matrix and Statistics
+## 
+##           Reference
+## Prediction   No  Yes
+##        No  2593   16
+##        Yes  307   84
+##                                         
+##                Accuracy : 0.892         
+##                  95% CI : (0.881, 0.903)
+##     No Information Rate : 0.967         
+##     P-Value [Acc &gt; NIR] : 1             
+##                                         
+##                   Kappa : 0.305         
+##                                         
+##  Mcnemar&#x27;s Test P-Value : &lt;2e-16        
+##                                         
+##             Sensitivity : 0.8400        
+##             Specificity : 0.8941        
+##          Pos Pred Value : 0.2148        
+##          Neg Pred Value : 0.9939        
+##              Prevalence : 0.0333        
+##          Detection Rate : 0.0280        
+##    Detection Prevalence : 0.1303        
+##       Balanced Accuracy : 0.8671        
+##                                         
+##        &#x27;Positive&#x27; Class : Yes           
+##</code></pre>
+<div class="box key"><span class="tag">重點</span><strong class="bt">為什麼 cutoff 用 0.05，不是 0.5</strong><p>違約只佔約 3.3%（No Information Rate 0.967：全部猜 No 就有 96.7% <span class="gl" tabindex="0" role="button" data-g="正確率">正確率</span>）。cutoff 0.5 時正確率 0.971 看起來比較高，但 100 位違約者只抓到 29 位；把 cutoff 降到 0.05，正確率降到 0.892，敏感度卻升到 0.84。銀行在意的是抓到違約者，所以要看敏感度，不能只看正確率。</p></div>
+<h3 id="sT9-4-1">K 折交叉驗證與 LOOCV</h3>
+<p>只切一次，結果會受「剛好抽到哪些人」影響。<strong>K 折<span class="gl" tabindex="0" role="button" data-g="交叉驗證">交叉驗證</span></strong>把資料切成 K 份（常用 5 或 10），輪流拿 1 份當驗證、其餘 K − 1 份訓練，K 次的誤差取平均。<strong>LOOCV</strong>（leave-one-out）是 K = n 的極端情況：每次只留 1 筆驗證，幾乎用到全部資料訓練（偏誤低），但要配適 n 次，而且 n 個訓練集幾乎一樣，估計的變異較高（<a class="xref" href="ch08.html">第 8 章</a>）。</p><section class="cc" id="cc-sT9-4"><h3 class="cc-h">練習題：T9.4 訓練集、測試集與分類結果</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT9-4-1" data-label="T9.4 訓練集、測試集與分類結果 Q1"><div class="q-meta"><h4><a href="#q-sT9-4-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">換 cutoff 看敏感度</span></div><p class="q-hint">（HINT：重新用 <code>ifelse(prob &gt;= 0.5, ...)</code> 產生預測，<code>table()</code> 後用 TP ÷ (TP + FN)）</p><div class="q-text"><p>把 cutoff 改成 0.5，算出測試集的混淆矩陣、正確率與敏感度。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">pred5</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">ifelse</span><span class="p">(</span><span class="n">prob</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">0.5</span><span class="p">,</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">,</span><span class="w"> </span><span class="s">"No"</span><span class="p">)</span>
+<span class="n">tab5</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="n">Predicted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pred5</span><span class="p">,</span><span class="w"> </span><span class="n">Actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">test</span><span class="o">$</span><span class="n">default</span><span class="p">)</span>
+<span class="n">tab5</span>
+</code></pre></div>
+<pre class="out"><code>##          Actual
+## Predicted   No  Yes
+##       No  2884   71
+##       Yes   16   29</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">pred5</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">test</span><span class="o">$</span><span class="n">default</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.971</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">tab5</span><span class="p">[</span><span class="s">"Yes"</span><span class="p">,</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">tab5</span><span class="p">[,</span><span class="w"> </span><span class="s">"Yes"</span><span class="p">])</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.29</code></pre></div><div class="why"><p class="sh">解析</p><p>數字從哪來：實際違約 \(29+71=100\) 人，只抓到 29 人，敏感度 \(29\div100=0.29\)；正確率 \((2884+29)\div3000\approx0.971\)。cutoff 越高越不容易判成 Yes，正確率上升但漏掉更多違約者。</p></div></div></article><article class="q" id="q-sT9-4-2" data-key="B" data-label="T9.4 訓練集、測試集與分類結果 Q2"><div class="q-meta"><h4><a href="#q-sT9-4-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">為什麼要測試集</span></div><p class="q-hint">（HINT：模型在「看過的資料」上表現一定比較好）</p><div class="q-text"><p>Why do we evaluate a model on a test set instead of the training set?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The test set is always larger than the training set</span></li><li data-k="B"><b>(B)</b><span>Training-set accuracy overstates performance on new data</span></li><li data-k="C"><b>(C)</b><span>glm() cannot predict observations that were used in fitting</span></li><li data-k="D"><b>(D)</b><span>The test set removes the need to choose a cutoff</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>為什麼要用測試集、而不是訓練集評估模型？</p></div><div class="ans"><strong>答案 (B)</strong><p>Training-set accuracy overstates performance on new data</p></div><div class="why"><p class="sh">解析</p><p>模型是照訓練集配適的，在訓練集上的表現會高估它面對新資料的能力。
+- (A) 通常測試集比較小（這裡 30%）。
+- (C) glm 可以預測訓練資料。
+- (D) 分類仍然要選 cutoff。</p></div></div></article></section></section><section class="sec" id="sT9-5" data-label="T9.5 Bootstrap：有放回抽樣估計標準誤"><h2><span class="num">T9.5</span>Bootstrap：有放回抽樣估計標準誤</h2><p>Bootstrap 把手上的樣本當成母體：每次<strong>有放回</strong>地抽 n 筆，算一次統計量，重複 R 次，R 個統計量的分布就是 bootstrap 抽樣分配，它的<span class="gl" tabindex="0" role="button" data-g="標準差">標準差</span>就是標準誤的估計。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">123</span><span class="p">)</span>
+<span class="n">x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">12</span><span class="p">,</span><span class="w"> </span><span class="m">15</span><span class="p">,</span><span class="w"> </span><span class="m">18</span><span class="p">,</span><span class="w"> </span><span class="m">20</span><span class="p">,</span><span class="w"> </span><span class="m">21</span><span class="p">,</span><span class="w"> </span><span class="m">25</span><span class="p">,</span><span class="w"> </span><span class="m">30</span><span class="p">)</span>
+<span class="n">x_boot</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">replace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">   </span><span class="c1"># 一個 bootstrap 樣本</span>
+<span class="n">x_boot</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 30 30 18 25 18 15 15</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">x_boot</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 21.57</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">R</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="m">1000</span>
+<span class="n">boot_mean</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">replicate</span><span class="p">(</span><span class="n">R</span><span class="p">,</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="nf">sample</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">replace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)))</span>
+<span class="nf">sd</span><span class="p">(</span><span class="n">boot_mean</span><span class="p">)</span><span class="w">              </span><span class="c1"># bootstrap 標準誤</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.129</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sd</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nf">sqrt</span><span class="p">(</span><span class="nf">length</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w">    </span><span class="c1"># 公式 s / √n</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.283</code></pre>
+<p>讀結果：一個 bootstrap 樣本裡 30、18、15 各出現兩次，12、20、21 沒被抽到，這就是「有放回」。1,000 個平均數的標準差約 2.13，和公式 \(s/\sqrt n=6.04\div\sqrt7\approx2.28\) 接近。bootstrap 略小，因為它等於用 \(n\)（而不是 \(n-1\)）當分母算母體標準差：\(2.28\times\sqrt{6/7}\approx2.11\)。</p><section class="cc" id="cc-sT9-5"><h3 class="cc-h">練習題：T9.5 Bootstrap：有放回抽樣估計標準誤</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT9-5-1" data-label="T9.5 Bootstrap：有放回抽樣估計標準誤 Q1"><div class="q-meta"><h4><a href="#q-sT9-5-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">bootstrap 中位數的標準誤</span></div><p class="q-hint">（HINT：把 <code>mean()</code> 換成 <code>median()</code>，其他照抄；記得 <code>set.seed()</code>）</p><div class="q-text"><p>用同一組 <code>x</code>，以 2,000 次 bootstrap 估計樣本<strong>中位數</strong>的標準誤。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">boot_med</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">replicate</span><span class="p">(</span><span class="m">2000</span><span class="p">,</span><span class="w"> </span><span class="nf">median</span><span class="p">(</span><span class="nf">sample</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">length</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">replace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)))</span>
+<span class="nf">sd</span><span class="p">(</span><span class="n">boot_med</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.858</code></pre></div><div class="why"><p class="sh">解析</p><p>中位數沒有簡單的標準誤公式，這正是 bootstrap 好用的地方：只要能算出統計量，就能重抽估計它的變異。這份 7 筆的資料，中位數的 bootstrap 標準誤比平均數大，因為中位數只由排在中間的值決定，重抽時跳動得比較大。</p></div></div></article><article class="q" id="q-sT9-5-2" data-key="A" data-label="T9.5 Bootstrap：有放回抽樣估計標準誤 Q2"><div class="q-meta"><h4><a href="#q-sT9-5-2">Q2</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">replace = TRUE</span></div><p class="q-hint">（HINT：bootstrap 樣本和原樣本一樣大，不放回就只是重新排列）</p><div class="q-text"><p>Why must bootstrap samples be drawn with <code>replace = TRUE</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Without replacement, every sample is just a reordering of x</span></li><li data-k="B"><b>(B)</b><span>R cannot sample without replacement from a numeric vector of values</span></li><li data-k="C"><b>(C)</b><span>Sampling with replacement makes the sample size larger</span></li><li data-k="D"><b>(D)</b><span>It guarantees that every value appears at least once</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>為什麼 bootstrap 一定要 <code>replace = TRUE</code>？</p></div><div class="ans"><strong>答案 (A)</strong><p>Without replacement, every sample is just a reordering of x</p></div><div class="why"><p class="sh">解析</p><p>抽 n 筆、不放回，每次都會抽到全部的值，平均數永遠一樣，看不到變異。
+- (B) R 可以不放回抽樣（預設就是）。
+- (C) 樣本數仍是 n。
+- (D) 有放回反而可能有些值沒被抽到。</p></div></div></article></section></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ta07.html"><small>← 上一週</small>助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</a><a class="next" href="ta10.html"><small>下一週 →</small>助教課 第 10 週（11/12）　機器學習：分群與分類</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=31bec97d"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助教課 第 10 週（11/12） 機器學習：分群與分類｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=7041bb5d">
+
+</head><body data-page="ta10" data-mode="ta" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程、作業或助教課"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw">作業</a><a href="ta03.html" data-mode="ta" class=on>助教課</a></nav><label for="unitSelect">選擇週次</label><select id="unitSelect" aria-label="選擇週次"><option value="ta03.html">助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</option><option value="ta05.html">助教課 第 5 週（10/8）　dplyr、tidyr 與 ggplot2</option><option value="ta07.html">助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</option><option value="ta09.html">助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</option><option value="ta10.html" selected>助教課 第 10 週（11/12）　機器學習：分群與分類</option><option value="ta11.html">助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</option><option value="ta12.html">助教課 第 12 週（11/26）　中文文字探勘</option><option value="ta13.html">助教課 第 13 週（12/3）　社群網路分析</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>助教課</span><span class="sep">›</span><span>助教課 第 10 週（11/12）</span></nav><header class="ch-head"><p class=eyebrow>助教課 第 10 週（11/12）</p><h1>機器學習：分群與分類</h1><p class="ch-meta"><span>6 節</span><span>練習題 9 題</span><span>閱讀約 22 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（6 節）</summary><ol><li><a href="#sT10-1"><span>T10.1</span>相似度與資料前處理</a></li><li><a href="#sT10-2"><span>T10.2</span>K-means 分群</a></li><li><a href="#sT10-3"><span>T10.3</span>階層式分群</a></li><li><a href="#sT10-4"><span>T10.4</span>KNN 與決策樹</a></li><li><a href="#sT10-5"><span>T10.5</span>隨機森林、bagging 與 boosting</a></li><li><a href="#sT10-6"><span>T10.6</span>支援向量機 SVM</a></li></ol></details></header>
+<div class="ch-intro"><p>這一頁整理第 10 週助教課（11/12），把<a class="xref" href="ch09.html">第 9 章</a>（分群）和<a class="xref" href="ch10.html">第 10 章</a>（分類）的方法整理成一張地圖，每個方法附上 R 的寫法。助教這週只有講義、沒有另外提供程式檔；講義上的程式是「把 x、k、traind 換成自己的資料」的模板，筆記統一用 iris 實際跑一次，每段的輸出都是 R 算出來的。</p>
+<table>
+<thead>
+<tr>
+<th>學習類型</th>
+<th>資料有沒有 Y</th>
+<th>任務</th>
+<th>這頁的方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非監督式（unsupervised）</td>
+<td>沒有標籤</td>
+<td>分群（clustering）：找資料的結構</td>
+<td><span class="gl" tabindex="0" role="button" data-g="K-means">K-means</span>、<span class="gl" tabindex="0" role="button" data-g="階層式分群">階層式分群</span></td>
+</tr>
+<tr>
+<td>監督式（supervised）</td>
+<td>有標籤 Y</td>
+<td>分類（Y 是類別）、<span class="gl" tabindex="0" role="button" data-g="迴歸">迴歸</span>（Y 是連續）</td>
+<td>KNN、<span class="gl" tabindex="0" role="button" data-g="決策樹">決策樹</span>、<span class="gl" tabindex="0" role="button" data-g="隨機森林">隨機森林</span>、bagging、boosting、SVM</td>
+</tr>
+</tbody>
+</table>
+<p>名詞：<strong>features</strong>（特徵、屬性、解釋變數）是用來判斷的 X；<strong>labels</strong>（類別標籤）是要預測的 Y。</p></div><section class="sec" id="sT10-1" data-label="T10.1 相似度與資料前處理"><h2><span class="num">T10.1</span>相似度與資料前處理</h2><p>分群和 KNN 都靠「兩筆資料有多像」來做決定，常見的衡量方式：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>概念</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>歐氏距離 Euclidean</td>
+<td>兩個數值<span class="gl" tabindex="0" role="button" data-g="向量">向量</span>之間的直線距離</td>
+</tr>
+<tr>
+<td>漢明距離 Hamming</td>
+<td>兩個等長序列有幾個位置不同</td>
+</tr>
+<tr>
+<td>餘弦相似度 Cosine</td>
+<td>兩個向量的夾角：\(\cos\theta=\dfrac{X\cdot Y}{\lVert X\rVert\,\lVert Y\rVert}\)</td>
+</tr>
+<tr>
+<td><span class="gl" tabindex="0" role="button" data-g="相關係數">相關係數</span> Correlation</td>
+<td>兩個變數線性變動的方向與程度</td>
+</tr>
+</tbody>
+</table>
+<p><strong>變數尺度不同時要先轉換</strong>：<span class="gl" tabindex="0" role="button" data-g="類別變數">類別變數</span>轉成 0／1 <span class="gl" tabindex="0" role="button" data-g="虛擬變數">虛擬變數</span>；數值變數依課堂範例做 min-max 正規化 \(x^*=\dfrac{x-\min(x)}{\max(x)-\min(x)}\)（第 7 週助教課 T7.3）。不轉換的話，距離幾乎由尺度最大的變數決定。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">scale01</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="nf">max</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="n">X</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as.data.frame</span><span class="p">(</span><span class="nf">lapply</span><span class="p">(</span><span class="n">iris</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">4</span><span class="p">],</span><span class="w"> </span><span class="n">scale01</span><span class="p">))</span><span class="w">   </span><span class="c1"># 四個數值欄都轉到 0～1</span>
+<span class="nf">summary</span><span class="p">(</span><span class="n">X</span><span class="o">$</span><span class="n">Petal.Length</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   0.000   0.102   0.568   0.468   0.695   1.000</code></pre>
+<p>數字從哪來（一筆示範）：花瓣長的最小值 1、最大值 6.9，第 1 朵的 1.4 變成 \((1.4-1)\div(6.9-1)\approx0.068\)。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">a</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">);</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="m">6</span><span class="p">)</span>
+<span class="nf">sqrt</span><span class="p">(</span><span class="nf">sum</span><span class="p">((</span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="o">^</span><span class="m">2</span><span class="p">))</span><span class="w">                              </span><span class="c1"># 歐氏距離</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 3.742</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="nf">sqrt</span><span class="p">(</span><span class="nf">sum</span><span class="p">(</span><span class="n">a</span><span class="o">^</span><span class="m">2</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nf">sqrt</span><span class="p">(</span><span class="nf">sum</span><span class="p">(</span><span class="n">b</span><span class="o">^</span><span class="m">2</span><span class="p">)))</span><span class="w">   </span><span class="c1"># 餘弦相似度</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 1</code></pre>
+<p>\(a\) 和 \(b\) 的歐氏距離是 \(\sqrt{1+4+9}=\sqrt{14}\approx3.74\)，但 \(b=2a\)，方向完全一樣，所以餘弦相似度是 1。文字資料常用餘弦（第 12 週助教課），因為長文和短文詞頻總量不同，比較「方向」比較公平。</p><section class="cc" id="cc-sT10-1"><h3 class="cc-h">練習題：T10.1 相似度與資料前處理</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT10-1-1" data-key="B" data-label="T10.1 相似度與資料前處理 Q1"><div class="q-meta"><h4><a href="#q-sT10-1-1">Q1</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">為什麼要先正規化</span></div><p class="q-hint">（HINT：想像一個變數是「收入（幾萬元）」、另一個是「年齡（幾十歲）」）</p><div class="q-text"><p>Why should numeric variables be rescaled before K-means or KNN?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>K-means cannot run on variables with decimals</span></li><li data-k="B"><b>(B)</b><span>Variables with large scales would dominate the distance</span></li><li data-k="C"><b>(C)</b><span>Rescaling turns numeric variables into dummy variables</span></li><li data-k="D"><b>(D)</b><span>Rescaling is needed to make the data normally distributed</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>為什麼做 K-means 或 KNN 前要先把數值變數轉換尺度？</p></div><div class="ans"><strong>答案 (B)</strong><p>Variables with large scales would dominate the distance</p></div><div class="why"><p class="sh">解析</p><p>距離把各變數的差距平方相加，數值範圍大的變數差距也大，會主導結果。
+- (A) 小數可以算距離。
+- (C) 虛擬變數是處理類別變數。
+- (D) 正規化不會改變分布形狀。</p></div></div></article></section></section><section class="sec" id="sT10-2" data-label="T10.2 K-means 分群"><h2><span class="num">T10.2</span>K-means 分群</h2><p>演算法：</p>
+<ol>
+<li>隨機選 K 個點當初始中心。</li>
+<li>每筆資料分給距離最近的中心。</li>
+<li>依目前的成員重新計算各群中心（平均）。</li>
+<li>中心不再改變（收斂）就停止，否則回到第 2 步。</li>
+</ol>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">km</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">kmeans</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">centers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">nstart</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">20</span><span class="p">)</span><span class="w">   </span><span class="c1"># nstart：換 20 組初始中心，留最好的</span>
+<span class="n">km</span><span class="o">$</span><span class="n">size</span><span class="w">                  </span><span class="c1"># 各群的樣本數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 39 50 61</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="n">km</span><span class="o">$</span><span class="n">centers</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">     </span><span class="c1"># 各群中心（0～1 尺度）</span>
+</code></pre></div>
+<pre class="out"><code>##   Sepal.Length Sepal.Width Petal.Length Petal.Width
+## 1        0.707       0.451        0.797       0.825
+## 2        0.196       0.595        0.078       0.061
+## 3        0.441       0.307        0.576       0.549</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">head</span><span class="p">(</span><span class="n">km</span><span class="o">$</span><span class="n">cluster</span><span class="p">)</span><span class="w">         </span><span class="c1"># 每筆屬於哪一群</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2 2 2 2 2 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">km</span><span class="o">$</span><span class="n">cluster</span><span class="p">,</span><span class="w"> </span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    
+##     setosa versicolor virginica
+##   1      0          3        36
+##   2     50          0         0
+##   3      0         47        14</code></pre>
+<table>
+<thead>
+<tr>
+<th>輸出</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>km$cluster</code></td>
+<td>每筆觀測值所屬的群</td>
+</tr>
+<tr>
+<td><code>km$centers</code></td>
+<td>各群中心</td>
+</tr>
+<tr>
+<td><code>km$size</code></td>
+<td>各群的樣本數</td>
+</tr>
+</tbody>
+</table>
+<p>讀結果：分群時完全沒用到 Species，但 50 朵 setosa 全部自成一群；versicolor 與 virginica 有部分混在一起。群的編號（1、2、3）是隨機的，換個種子編號可能不同，重要的是誰和誰分在一起。</p>
+<p>助教講義沒有寫 <code>nstart</code>。K-means 的結果和初始中心有關，只跑一次可能停在不好的解，實務上建議加 <code>nstart = 20</code> 之類的值（<a class="xref" href="ch09.html">第 9 章</a>）。</p></section><section class="sec" id="sT10-3" data-label="T10.3 階層式分群"><h2><span class="num">T10.3</span>階層式分群</h2><p>階層式分群不用先決定群數，而是建出一棵樹（dendrogram），再決定在哪個高度切。</p>
+<ul>
+<li><strong>聚合式（agglomerative）</strong>：由下而上，每筆一開始自成一群，最近的兩群逐步合併。</li>
+<li><strong>分裂式（divisive）</strong>：由上而下，從全部同一群開始逐步拆開。</li>
+<li>結果受兩件事影響：<strong>距離</strong>怎麼算、<strong>連結法</strong>（linkage）怎麼定義「群與群的距離」，例如 complete 取兩群間最遠的兩點。</li>
+</ul>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">d</span><span class="w">  </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">dist</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="w"> </span><span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"euclidean"</span><span class="p">)</span><span class="w">   </span><span class="c1"># 距離矩陣</span>
+<span class="n">hc</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">hclust</span><span class="p">(</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"complete"</span><span class="p">)</span><span class="w">  </span><span class="c1"># 完全連結法</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span><span class="w"> </span><span class="n">labels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"iris 的階層式分群"</span><span class="p">,</span><span class="w"> </span><span class="n">xlab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">sub</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span><span class="p">)</span>
+<span class="nf">rect.hclust</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">border</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"red"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta10-unnamed-chunk-5-1.png" target="_blank"><img src="assets/fig/ta10-unnamed-chunk-5-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">group</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">cutree</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">            </span><span class="c1"># 切成 3 群</span>
+<span class="nf">table</span><span class="p">(</span><span class="n">group</span><span class="p">,</span><span class="w"> </span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##      
+## group setosa versicolor virginica
+##     1     50          0         0
+##     2      0         49        17
+##     3      0          1        33</code></pre>
+<p>讀樹狀圖：縱軸是合併時的距離（高度）。在某個高度畫一條水平線，被切到幾條垂直線就是幾群；<code>cutree(hc, k = 3)</code> 自動找出切成 3 群的高度。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>K-means</th>
+<th>階層式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>群數</td>
+<td>事先指定 K</td>
+<td>可以先看樹狀圖再決定</td>
+</tr>
+<tr>
+<td>做法</td>
+<td>反覆更新群中心</td>
+<td>逐步合併或拆分</td>
+</tr>
+<tr>
+<td>結果</td>
+<td>群標籤、群中心</td>
+<td>樹狀圖</td>
+</tr>
+<tr>
+<td>R <span class="gl" tabindex="0" role="button" data-g="函數">函數</span></td>
+<td><code>kmeans()</code></td>
+<td><code>hclust()</code>、<code>cutree()</code></td>
+</tr>
+</tbody>
+</table><section class="cc" id="cc-sT10-3"><h3 class="cc-h">練習題：T10.3 階層式分群</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT10-3-1" data-label="T10.3 階層式分群 Q1"><div class="q-meta"><h4><a href="#q-sT10-3-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">換連結法</span></div><p class="q-hint">（HINT：<code>hclust(d, method = &quot;average&quot;)</code>，再 <code>cutree(…, k = 3)</code> 和 Species 做 <code>table()</code>）</p><div class="q-text"><p>用同一個距離矩陣 <code>d</code>，改用 average linkage 切成 3 群，和 Species 交叉列表。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">hc_avg</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">hclust</span><span class="p">(</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"average"</span><span class="p">)</span>
+<span class="nf">table</span><span class="p">(</span><span class="nf">cutree</span><span class="p">(</span><span class="n">hc_avg</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">),</span><span class="w"> </span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##    
+##     setosa versicolor virginica
+##   1     50          0         0
+##   2      0         50        17
+##   3      0          0        33</code></pre></div><div class="why"><p class="sh">解析</p><p>average 用「兩群所有點對距離的平均」當群間距離。連結法不同，樹的形狀和切出來的群就可能不同，所以報告分群結果時要寫清楚用了哪一種距離和連結法。</p></div></div></article><article class="q" id="q-sT10-3-2" data-key="B" data-label="T10.3 階層式分群 Q2"><div class="q-meta"><h4><a href="#q-sT10-3-2">Q2</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">cutree</span></div><p class="q-hint">（HINT：hclust 只建樹，不會直接給群標籤）</p><div class="q-text"><p>After <code>hc &lt;- hclust(d)</code>, which function assigns each observation to one of 4 clusters?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span><code>kmeans(hc, centers = 4)</code></span></li><li data-k="B"><b>(B)</b><span><code>cutree(hc, k = 4)</code></span></li><li data-k="C"><b>(C)</b><span><code>dist(hc, 4)</code></span></li><li data-k="D"><b>(D)</b><span><code>plot(hc, k = 4)</code></span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p><code>hc &lt;- hclust(d)</code> 之後，哪個函數能把每筆資料分到 4 群中的一群？</p></div><div class="ans"><strong>答案 (B)</strong><code>cutree(hc, k = 4)</code></div><div class="why"><p class="sh">解析</p><p>cutree 在樹上找切成 k 群的高度，回傳每筆的群編號。
+- (A) kmeans 吃的是資料，不是樹。
+- (C) dist 算距離矩陣。
+- (D) plot 只畫圖。</p></div></div></article></section></section><section class="sec" id="sT10-4" data-label="T10.4 KNN 與決策樹"><h2><span class="num">T10.4</span>KNN 與決策樹</h2><p><span class="gl" tabindex="0" role="button" data-g="監督式學習">監督式學習</span>用有標籤的訓練資料學 X 和 Y 的關係，再預測新資料的 Y。先把 iris 切成 70% 訓練、30% 測試：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">idx</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="m">1</span><span class="o">:</span><span class="m">150</span><span class="p">,</span><span class="w"> </span><span class="m">105</span><span class="p">)</span><span class="w">              </span><span class="c1"># 150 × 0.7 = 105</span>
+<span class="n">traind</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">iris</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="p">];</span><span class="w">  </span><span class="n">testd</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">iris</span><span class="p">[</span><span class="o">-</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="p">]</span>
+<span class="n">train.x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="p">];</span><span class="w">    </span><span class="n">test.x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">X</span><span class="p">[</span><span class="o">-</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="p">]</span><span class="w">   </span><span class="c1"># KNN 用正規化後的特徵</span>
+<span class="n">train.y</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">traind</span><span class="o">$</span><span class="n">Species</span>
+</code></pre></div>
+<h3 id="sT10-4-1">KNN：看最近的 K 個鄰居</h3>
+<ol>
+<li>把資料放在特徵空間。</li>
+<li>算新資料和每筆訓練資料的距離。</li>
+<li>找出最近的 K 筆。</li>
+<li>K 筆裡最多的類別就是預測。</li>
+</ol>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">class</span><span class="p">)</span>
+<span class="n">pred_knn</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">knn</span><span class="p">(</span><span class="n">train.x</span><span class="p">,</span><span class="w"> </span><span class="n">test.x</span><span class="p">,</span><span class="w"> </span><span class="n">cl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">train.y</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="p">)</span>
+<span class="nf">table</span><span class="p">(</span><span class="n">Predicted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pred_knn</span><span class="p">,</span><span class="w"> </span><span class="n">Actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##             Actual
+## Predicted    setosa versicolor virginica
+##   setosa         18          0         0
+##   versicolor      0         18         0
+##   virginica       0          2         7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">pred_knn</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.9556</code></pre>
+<p>數字從哪來：45 朵測試資料裡只有 2 朵 versicolor 被判成 virginica，<span class="gl" tabindex="0" role="button" data-g="正確率">正確率</span> \(43\div45\approx0.956\)。KNN 沒有「訓練」步驟，每次預測都直接和訓練資料比距離，所以特徵一定要先正規化，類別變數要先轉成虛擬變數。</p>
+<h3 id="sT10-4-2">決策樹</h3>
+<p>決策樹用一連串「是／否」的條件把資料切開：<strong>root</strong>（根節點）是第一個判斷，<strong>internal node</strong> 繼續判斷，<strong>leaf</strong>（葉節點）是最後的預測。CART（Classification And Regression Trees）每次找一個能讓節點最「純」的二元切法，一直切到節點夠純或碰到停止條件。Y 是類別時是分類樹，Y 是連續時是迴歸樹。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">rpart</span><span class="p">)</span>
+<span class="n">tree</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">rpart</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">)</span><span class="w">   </span><span class="c1"># ~ . 表示其他所有欄都當 X</span>
+<span class="n">tree</span>
+</code></pre></div>
+<pre class="out"><code>## n= 105 
+## 
+## node), split, n, loss, yval, (yprob)
+##       * denotes terminal node
+## 
+## 1) root 105 62 virginica (0.30476 0.28571 0.40952)  
+##   2) Petal.Width&lt; 1.55 63 31 setosa (0.50794 0.46032 0.03175)  
+##     4) Petal.Length&lt; 2.45 32  0 setosa (1.00000 0.00000 0.00000) *
+##     5) Petal.Length&gt;=2.45 31  2 versicolor (0.00000 0.93548 0.06452) *
+##   3) Petal.Width&gt;=1.55 42  1 virginica (0.00000 0.02381 0.97619) *</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">pred_tree</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"class"</span><span class="p">)</span>
+<span class="nf">mean</span><span class="p">(</span><span class="n">pred_tree</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.8889</code></pre>
+<p>讀樹：第一刀是花瓣寬 &lt; 1.55；花瓣寬小的再看花瓣長 &lt; 2.45，是的話判 setosa、不是判 versicolor；花瓣寬 ≥ 1.55 判 virginica。每一列的 <code>n</code> 是節點的樣本數，<code>loss</code> 是被分錯的筆數。</p>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">講義的 predict(tree, newdata = testd)</strong><p>分類樹不加 <code>type = &quot;class&quot;</code> 時，<code>predict()</code> 回傳的是每一類的機率矩陣，不是類別；要和實際類別比對，記得加 <code>type = &quot;class&quot;</code>。</p></div><section class="cc" id="cc-sT10-4"><h3 class="cc-h">練習題：T10.4 KNN 與決策樹</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT10-4-1" data-label="T10.4 KNN 與決策樹 Q1"><div class="q-meta"><h4><a href="#q-sT10-4-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">試不同的 K</span></div><p class="q-hint">（HINT：用 <code>sapply(c(1, 3, 5, 7, 9), function(k) …)</code>，在函數裡跑 <code>knn()</code> 再算 <code>mean(預測 == 實際)</code>）</p><div class="q-text"><p>比較 K = 1、3、5、7、9 時 KNN 在測試集的正確率。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">ks</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="m">5</span><span class="p">,</span><span class="w"> </span><span class="m">7</span><span class="p">,</span><span class="w"> </span><span class="m">9</span><span class="p">)</span>
+<span class="n">acc</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">sapply</span><span class="p">(</span><span class="n">ks</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">p</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">knn</span><span class="p">(</span><span class="n">train.x</span><span class="p">,</span><span class="w"> </span><span class="n">test.x</span><span class="p">,</span><span class="w"> </span><span class="n">cl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">train.y</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="w">  </span><span class="nf">mean</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+<span class="p">})</span>
+<span class="nf">data.frame</span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ks</span><span class="p">,</span><span class="w"> </span><span class="n">accuracy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">round</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>##   k accuracy
+## 1 1    0.956
+## 2 3    0.956
+## 3 5    0.956
+## 4 7    0.933
+## 5 9    0.956</code></pre></div><div class="why"><p class="sh">解析</p><p>K 太小容易受個別雜訊影響（過度配適），K 太大會把邊界附近的點都判成多數類。正式做法要用交叉驗證選 K，不要只看一次的測試集結果。KNN 遇到票數相同時會隨機決定，所以沒有固定種子時結果可能每次略有不同。</p></div></div></article><article class="q" id="q-sT10-4-2" data-key="B" data-label="T10.4 KNN 與決策樹 Q2"><div class="q-meta"><h4><a href="#q-sT10-4-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">決策樹的葉節點</span></div><p class="q-hint">（HINT：葉節點就是樹「最下面、不再分支」的地方）</p><div class="q-text"><p>In a classification tree, what does a leaf node give?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The first splitting rule used by the tree</span></li><li data-k="B"><b>(B)</b><span>The predicted class for observations reaching it</span></li><li data-k="C"><b>(C)</b><span>The distance between any two observations</span></li><li data-k="D"><b>(D)</b><span>The importance score of every variable in the model</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>分類樹的葉節點給出什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>The predicted class for observations reaching it</p></div><div class="why"><p class="sh">解析</p><p>走到同一個葉節點的資料都得到同一個預測類別（節點裡最多的那一類）。
+- (A) 是根節點。
+- (C) 決策樹不算距離。
+- (D) 變數重要性是另外計算的。</p></div></div></article></section></section><section class="sec" id="sT10-5" data-label="T10.5 隨機森林、bagging 與 boosting"><h2><span class="num">T10.5</span>隨機森林、bagging 與 boosting</h2><p><strong>隨機森林</strong>是集成學習（ensemble）：在<strong>觀測值方向</strong>做 bootstrap 抽樣、在<strong>變數方向</strong>每次切分只隨機挑幾個候選變數，長出很多棵不一樣的樹，分類時多數決。單一決策樹換一點資料就可能長得很不一樣，平均很多棵樹可以降低這種不穩定。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">randomForest</span><span class="p">)</span>
+<span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">model_rf</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">randomForest</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">,</span><span class="w"> </span><span class="n">ntree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">100</span><span class="p">,</span><span class="w"> </span><span class="n">importance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<span class="n">model_rf</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## Call:
+##  randomForest(formula = Species ~ ., data = traind, ntree = 100,      importance = TRUE) 
+##                Type of random forest: classification
+##                      Number of trees: 100
+## No. of variables tried at each split: 2
+## 
+##         OOB estimate of  error rate: 4.76%
+## Confusion matrix:
+##            setosa versicolor virginica class.error
+## setosa         32          0         0     0.00000
+## versicolor      0         28         2     0.06667
+## virginica       0          3        40     0.06977</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="nf">importance</span><span class="p">(</span><span class="n">model_rf</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="p">),</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w">   </span><span class="c1"># type = 1：拿掉這個變數，正確率下降多少</span>
+</code></pre></div>
+<pre class="out"><code>##              MeanDecreaseAccuracy
+## Sepal.Length                 5.51
+## Sepal.Width                  3.32
+## Petal.Length                16.45
+## Petal.Width                 15.61</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_rf</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.9556</code></pre>
+<ul>
+<li><code>ntree</code>：森林裡有幾棵樹。</li>
+<li><strong>OOB（out-of-bag）</strong>：每棵樹的 bootstrap 樣本約有 1/3 的資料沒被抽到，用這些資料估計錯誤率，不用另外留驗證集。這裡 OOB 錯誤率 4.76%：105 筆裡錯 5 筆（\(5\div105\approx0.0476\)）。</li>
+<li>變數重要性：花瓣長、花瓣寬最重要，和決策樹只用花瓣切是一致的。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bagging</th>
+<th>Boosting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型怎麼建</td>
+<td>各自獨立，可以平行</td>
+<td>依序建立，後一個參考前一個</td>
+</tr>
+<tr>
+<td>資料怎麼用</td>
+<td>bootstrap 抽樣</td>
+<td>提高前一輪分錯資料的權重</td>
+</tr>
+<tr>
+<td>目的</td>
+<td>降低不穩定（變異）</td>
+<td>逐步修正錯誤（偏誤）</td>
+</tr>
+<tr>
+<td>雜訊</td>
+<td>比較不敏感</td>
+<td>比較敏感，可能過度關注雜訊</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">ipred</span><span class="p">)</span>
+<span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">model_bag</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">bagging</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">,</span><span class="w"> </span><span class="n">nbagg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">25</span><span class="p">,</span><span class="w"> </span><span class="n">coob</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">   </span><span class="c1"># 25 棵樹、算 OOB</span>
+<span class="n">model_bag</span>
+</code></pre></div>
+<pre class="out"><code>## 
+## Bagging classification trees with 25 bootstrap replications 
+## 
+## Call: bagging.data.frame(formula = Species ~ ., data = traind, nbagg = 25, 
+##     coob = TRUE)
+## 
+## Out-of-bag estimate of misclassification error:  0.0476</code></pre>
+<p>講義寫 <code>bagging(model)</code>，<code>model</code> 指的是模型公式；實際使用要給公式和資料，像上面這樣。Boosting 系列（<code>adabag::boosting()</code>、XGBoost、LightGBM）在網站的執行環境沒有安裝，下面是講義的寫法，沒有實際執行：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">adabag</span><span class="p">)</span>
+<span class="n">boost_model</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">boosting</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">)</span><span class="w">   </span><span class="c1"># AdaBoost</span>
+
+<span class="nf">library</span><span class="p">(</span><span class="n">xgboost</span><span class="p">)</span><span class="w">                     </span><span class="c1"># Gradient Boosting</span>
+<span class="n">model</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">xgboost</span><span class="p">(</span><span class="kc">...</span><span class="p">)</span><span class="w">                </span><span class="c1"># 要先把 X 轉成數值矩陣、Y 轉成 0 開始的整數</span>
+<span class="nf">xgb.importance</span><span class="p">(</span><span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">model</span><span class="p">)</span><span class="w">        </span><span class="c1"># 變數重要性</span>
+
+<span class="nf">library</span><span class="p">(</span><span class="n">lightgbm</span><span class="p">)</span><span class="w">                    </span><span class="c1"># 另一種 Gradient Boosting，速度快</span>
+<span class="n">model</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">lgb.train</span><span class="p">(</span><span class="kc">...</span><span class="p">)</span>
+<span class="nf">lgb.importance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">percentage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+</code></pre></div><section class="cc" id="cc-sT10-5"><h3 class="cc-h">練習題：T10.5 隨機森林、bagging 與 boosting</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT10-5-1" data-key="B" data-label="T10.5 隨機森林、bagging 與 boosting Q1"><div class="q-meta"><h4><a href="#q-sT10-5-1">Q1</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">OOB</span></div><p class="q-hint">（HINT：bootstrap 抽 n 筆有放回，總有一部分資料沒被抽到）</p><div class="q-text"><p>What is the out-of-bag (OOB) error in a random forest?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The error on a separate test set that the user must always provide</span></li><li data-k="B"><b>(B)</b><span>The error on observations left out of each tree's bootstrap sample</span></li><li data-k="C"><b>(C)</b><span>The training error of the single deepest tree in the forest</span></li><li data-k="D"><b>(D)</b><span>The error after removing the least important variable</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>隨機森林的 OOB 錯誤率是什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>The error on observations left out of each tree's bootstrap sample</p></div><div class="why"><p class="sh">解析</p><p>每棵樹沒抽到的資料（約 1/3）可以當驗證資料，彙總起來就是 OOB 錯誤率。
+- (A) 不需要另外提供測試集。
+- (C) 不是單一棵樹的訓練誤差。
+- (D) 那是變數重要性的概念。</p></div></div></article><article class="q" id="q-sT10-5-2" data-label="T10.5 隨機森林、bagging 與 boosting Q2"><div class="q-meta"><h4><a href="#q-sT10-5-2">Q2</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">森林的樹數</span></div><p class="q-hint">（HINT：<code>randomForest(…, ntree = 500)</code>，印出模型看 OOB 錯誤率）</p><div class="q-text"><p>把 <code>ntree</code> 改成 500 重新配適隨機森林，比較 OOB 錯誤率與測試集正確率。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">rf500</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">randomForest</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">,</span><span class="w"> </span><span class="n">ntree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">500</span><span class="p">)</span>
+<span class="n">rf500</span><span class="o">$</span><span class="n">err.rate</span><span class="p">[</span><span class="m">500</span><span class="p">,</span><span class="w"> </span><span class="s">"OOB"</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>##     OOB 
+## 0.04762</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">rf500</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.9556</code></pre></div><div class="why"><p class="sh">解析</p><p><code>err.rate</code> 記錄每多一棵樹後的 OOB 錯誤率，取第 500 列就是最後的值。樹變多主要讓結果更穩定，正確率不一定明顯提升；iris 這麼小又好分的資料，100 棵和 500 棵差異不大。</p></div></div></article></section></section><section class="sec" id="sT10-6" data-label="T10.6 支援向量機 SVM"><h2><span class="num">T10.6</span>支援向量機 SVM</h2><p>SVM 找一個能把兩類分開的<strong>超平面</strong>，並讓它和兩邊最近的點距離（<strong>margin</strong>）最大。</p>
+<ul>
+<li><strong>Support vectors</strong>：最靠近邊界、決定超平面位置的那些點。</li>
+<li><strong>Kernel trick</strong>：資料在原本的空間分不開時，用核函數把它映射到更高維的空間再找線性的分隔面；radial（RBF）是最常用的核。</li>
+<li>適合樣本數不多、非線性、高維度的資料。</li>
+</ul>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">e1071</span><span class="p">)</span>
+<span class="n">model_svm</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">svm</span><span class="p">(</span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">)</span><span class="w">   </span><span class="c1"># 預設 radial kernel</span>
+<span class="nf">mean</span><span class="p">(</span><span class="nf">predict</span><span class="p">(</span><span class="n">model_svm</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.9556</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">tune_result</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">tune</span><span class="p">(</span><span class="n">svm</span><span class="p">,</span><span class="w"> </span><span class="n">Species</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="n">.</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">traind</span><span class="p">,</span><span class="w"> </span><span class="n">kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"radial"</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">ranges</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">list</span><span class="p">(</span><span class="n">cost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">10</span><span class="o">^</span><span class="p">(</span><span class="m">-1</span><span class="o">:</span><span class="m">2</span><span class="p">),</span><span class="w">        </span><span class="c1"># 0.1, 1, 10, 100</span>
+<span class="w">                                  </span><span class="n">gamma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">0.5</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">)))</span>
+<span class="n">tune_result</span><span class="o">$</span><span class="n">best.parameters</span>
+</code></pre></div>
+<pre class="out"><code>##   cost gamma
+## 2    1   0.5</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">tune_result</span><span class="o">$</span><span class="n">best.performance</span><span class="w">       </span><span class="c1"># 交叉驗證的錯誤率</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.03636</code></pre>
+<p><code>tune()</code> 對 \(4\times3=12\) 組（cost, gamma）各做 10 折<span class="gl" tabindex="0" role="button" data-g="交叉驗證">交叉驗證</span>，挑錯誤率最低的組合。<code>cost</code> 越大越不容許分錯（邊界貼得越緊，容易<span class="gl" tabindex="0" role="button" data-g="過度配適">過度配適</span>）；<code>gamma</code> 越大，每個點的影響範圍越小，邊界越彎曲。最好的模型存在 <code>tune_result$best.model</code>。</p><section class="cc" id="cc-sT10-6"><h3 class="cc-h">練習題：T10.6 支援向量機 SVM</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT10-6-1" data-label="T10.6 支援向量機 SVM Q1"><div class="q-meta"><h4><a href="#q-sT10-6-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">用最佳參數預測</span></div><p class="q-hint">（HINT：<code>tune_result$best.model</code> 就是用最佳參數配適好的模型，直接丟進 <code>predict()</code>）</p><div class="q-text"><p>用 <code>tune()</code> 找到的最佳模型預測測試集，列出混淆矩陣與正確率。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">best</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">tune_result</span><span class="o">$</span><span class="n">best.model</span>
+<span class="n">pred_svm</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">best</span><span class="p">,</span><span class="w"> </span><span class="n">newdata</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="p">)</span>
+<span class="nf">table</span><span class="p">(</span><span class="n">Predicted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pred_svm</span><span class="p">,</span><span class="w"> </span><span class="n">Actual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##             Actual
+## Predicted    setosa versicolor virginica
+##   setosa         18          0         0
+##   versicolor      0         18         0
+##   virginica       0          2         7</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">mean</span><span class="p">(</span><span class="n">pred_svm</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">testd</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.9556</code></pre></div><div class="why"><p class="sh">解析</p><p>最佳參數是 cost = 1、gamma = 0.5，測試集正確率約 0.956（45 朵錯 2 朵）。這份 iris 測試集上 KNN、隨機森林、SVM 的正確率差不多，資料簡單時方法之間的差異不大；資料大、變數多時才會拉開。</p></div></div></article><article class="q" id="q-sT10-6-2" data-key="C" data-label="T10.6 支援向量機 SVM Q2"><div class="q-meta"><h4><a href="#q-sT10-6-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">監督或非監督</span></div><p class="q-hint">（HINT：看方法需不需要用到 Y）</p><div class="q-text"><p>Which of the following is an unsupervised learning method?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>K-nearest neighbors classifier</span></li><li data-k="B"><b>(B)</b><span>Random forest</span></li><li data-k="C"><b>(C)</b><span>Hierarchical clustering</span></li><li data-k="D"><b>(D)</b><span>Support vector machine</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>下列何者是非監督式學習？</p></div><div class="ans"><strong>答案 (C)</strong><p>Hierarchical clustering</p></div><div class="why"><p class="sh">解析</p><p>階層式分群不需要標籤，只看資料彼此的距離。
+- (A)(B)(D) 都要用有標籤的訓練資料學習，是監督式學習。</p></div></div></article></section></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ta09.html"><small>← 上一週</small>助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</a><a class="next" href="ta11.html"><small>下一週 →</small>助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=31bec97d"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助教課 第 13 週（12/3） 社群網路分析｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=7041bb5d">
+
+</head><body data-page="ta13" data-mode="ta" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程、作業或助教課"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw">作業</a><a href="ta03.html" data-mode="ta" class=on>助教課</a></nav><label for="unitSelect">選擇週次</label><select id="unitSelect" aria-label="選擇週次"><option value="ta03.html">助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</option><option value="ta05.html">助教課 第 5 週（10/8）　dplyr、tidyr 與 ggplot2</option><option value="ta07.html">助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</option><option value="ta09.html">助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</option><option value="ta10.html">助教課 第 10 週（11/12）　機器學習：分群與分類</option><option value="ta11.html">助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</option><option value="ta12.html">助教課 第 12 週（11/26）　中文文字探勘</option><option value="ta13.html" selected>助教課 第 13 週（12/3）　社群網路分析</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>助教課</span><span class="sep">›</span><span>助教課 第 13 週（12/3）</span></nav><header class="ch-head"><p class=eyebrow>助教課 第 13 週（12/3）</p><h1>社群網路分析</h1><p class="ch-meta"><span>3 節</span><span>練習題 6 題</span><span>閱讀約 12 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（3 節）</summary><ol><li><a href="#sT13-1"><span>T13.1</span>節點、邊與兩種表示法</a></li><li><a href="#sT13-2"><span>T13.2</span>密度與中心性</a></li><li><a href="#sT13-3"><span>T13.3</span>社群偵測</a></li></ol></details></header>
+<div class="ch-intro"><p>這一頁整理第 13 週助教課（12/3），對應<a class="xref" href="ch13.html">第 13 章</a>「社群網路分析」。助教用 4 個節點的小網路示範：怎麼用<span class="gl" tabindex="0" role="button" data-g="相鄰矩陣">相鄰矩陣</span>或邊列表建立網路、畫圖，再算密度與三種<span class="gl" tabindex="0" role="button" data-g="中心性">中心性</span>，最後做社群偵測。網路小，每個數字都可以用手驗算。</p>
+<p>社群網路分析（SNA）研究的是<strong>個體之間的關係</strong>：對象可以是人、組織、網站；重點是個體怎麼連在一起；目的是看出網路結構，以及哪些節點比較重要。</p></div><section class="sec" id="sT13-1" data-label="T13.1 節點、邊與兩種表示法"><h2><span class="num">T13.1</span>節點、邊與兩種表示法</h2><table>
+<thead>
+<tr>
+<th>名詞</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>節點 node／vertex</td>
+<td>網路中的個體</td>
+</tr>
+<tr>
+<td>邊 edge／link</td>
+<td>兩個節點之間的連結</td>
+</tr>
+<tr>
+<td>權重 weight</td>
+<td>連結的強度或次數</td>
+</tr>
+<tr>
+<td>有向圖 directed</td>
+<td>邊有方向：A → B 不代表 B → A</td>
+</tr>
+<tr>
+<td>無向圖 undirected</td>
+<td>邊沒有方向：A 與 B 的關係是對稱的</td>
+</tr>
+</tbody>
+</table>
+<p>分析前要先確認資料裡的關係有沒有方向（追蹤是有向的，朋友關係通常是無向的）。</p>
+<p><strong>相鄰矩陣</strong>（adjacency matrix）用 \(n\times n\) 的矩陣記錄關係，\(A_{ij}=1\) 表示 \(i\to j\) 有連結；<strong>邊列表</strong>（edge list）每一列記一條邊，<code>from</code> 是起點、<code>to</code> 是終點。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">netmat</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">rbind</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">),</span>
+<span class="w">                </span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">),</span>
+<span class="w">                </span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">),</span>
+<span class="w">                </span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">0</span><span class="p">))</span>
+<span class="nf">rownames</span><span class="p">(</span><span class="n">netmat</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">colnames</span><span class="p">(</span><span class="n">netmat</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="kc">LETTERS</span><span class="p">[</span><span class="m">1</span><span class="o">:</span><span class="m">4</span><span class="p">]</span><span class="w">   </span><span class="c1"># 列名、欄名都是 A～D</span>
+<span class="n">netmat</span>
+</code></pre></div>
+<pre class="out"><code>##   A B C D
+## A 0 1 1 0
+## B 0 0 1 0
+## C 0 0 0 1
+## D 0 0 0 0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">g1</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_adjacency_matrix</span><span class="p">(</span><span class="n">netmat</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"directed"</span><span class="p">)</span>
+
+<span class="n">edge_list</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">),</span>
+<span class="w">                        </span><span class="n">to</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="s">"D"</span><span class="p">))</span>
+<span class="n">g</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_data_frame</span><span class="p">(</span><span class="n">edge_list</span><span class="p">,</span><span class="w"> </span><span class="n">directed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span><span class="w">   </span><span class="c1"># directed = FALSE 就是無向圖</span>
+<span class="n">g</span>
+</code></pre></div>
+<pre class="out"><code>## IGRAPH 93f624f DN-- 4 4 -- 
+## + attr: name (v/c)
+## + edges from 93f624f (vertex names):
+## [1] A-&gt;B A-&gt;C B-&gt;C C-&gt;D</code></pre>
+<p>讀 <code>g</code> 的輸出：<code>DN--</code> 的 D 是 directed（有向）、N 是節點有 name 屬性；<code>4 4</code> 是 4 個節點、4 條邊；下面列出每一條邊。相鄰矩陣的第 1 列 <code>0 1 1 0</code> 就是 A → B、A → C 兩條邊，和邊列表的前兩列是同一件事。兩種寫法建出的網路相同：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">isomorphic</span><span class="p">(</span><span class="n">g1</span><span class="p">,</span><span class="w"> </span><span class="n">g</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] TRUE</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">g</span><span class="p">,</span>
+<span class="w">     </span><span class="n">vertex.size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">30</span><span class="p">,</span><span class="w">             </span><span class="c1"># 節點大小</span>
+<span class="w">     </span><span class="n">vertex.color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"lightblue"</span><span class="p">,</span><span class="w">   </span><span class="c1"># 節點顏色</span>
+<span class="w">     </span><span class="n">vertex.label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">V</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="o">$</span><span class="n">name</span><span class="p">,</span><span class="w">     </span><span class="c1"># 節點標籤</span>
+<span class="w">     </span><span class="n">edge.arrow.size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.5</span><span class="p">)</span><span class="w">        </span><span class="c1"># 箭頭大小</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta13-unnamed-chunk-4-1.png" target="_blank"><img src="assets/fig/ta13-unnamed-chunk-4-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p><code>V(g)</code> 取出所有節點、<code>E(g)</code> 取出所有邊；<code>plot()</code> 每次的版面配置是隨機的，加 <code>set.seed()</code> 才能每次畫得一樣。</p><section class="cc" id="cc-sT13-1"><h3 class="cc-h">練習題：T13.1 節點、邊與兩種表示法</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT13-1-1" data-label="T13.1 節點、邊與兩種表示法 Q1"><div class="q-meta"><h4><a href="#q-sT13-1-1">Q1</a></h4><span class="q-kind">寫程式｜易</span><span class="q-title">從邊列表建網路</span></div><p class="q-hint">（HINT：<code>data.frame(from = …, to = …)</code> → <code>graph_from_data_frame(…, directed = FALSE)</code>；節點數 <code>vcount()</code>、邊數 <code>ecount()</code>）</p><div class="q-text"><p>小明、小華、小美、阿強四人：小明–小華、小明–小美、小華–小美、小美–阿強是朋友（無向）。建立網路，印出節點數與邊數。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">friends</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">data.frame</span><span class="p">(</span><span class="n">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"小明"</span><span class="p">,</span><span class="w"> </span><span class="s">"小明"</span><span class="p">,</span><span class="w"> </span><span class="s">"小華"</span><span class="p">,</span><span class="w"> </span><span class="s">"小美"</span><span class="p">),</span>
+<span class="w">                      </span><span class="n">to</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="s">"小華"</span><span class="p">,</span><span class="w"> </span><span class="s">"小美"</span><span class="p">,</span><span class="w"> </span><span class="s">"小美"</span><span class="p">,</span><span class="w"> </span><span class="s">"阿強"</span><span class="p">))</span>
+<span class="n">gf</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_data_frame</span><span class="p">(</span><span class="n">friends</span><span class="p">,</span><span class="w"> </span><span class="n">directed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">FALSE</span><span class="p">)</span>
+<span class="nf">vcount</span><span class="p">(</span><span class="n">gf</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">ecount</span><span class="p">(</span><span class="n">gf</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 4</code></pre></div><div class="why"><p class="sh">解析</p><p>節點會從 <code>from</code>、<code>to</code> 兩欄自動收集，不用另外列出。朋友關係是對稱的，所以 <code>directed = FALSE</code>。</p></div></div></article><article class="q" id="q-sT13-1-2" data-key="B" data-label="T13.1 節點、邊與兩種表示法 Q2"><div class="q-meta"><h4><a href="#q-sT13-1-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">相鄰矩陣</span></div><p class="q-hint">（HINT：列是起點、欄是終點）</p><div class="q-text"><p>In a directed adjacency matrix, <code>A[2, 4] = 1</code> means:</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Node 4 points to node 2</span></li><li data-k="B"><b>(B)</b><span>Node 2 points to node 4</span></li><li data-k="C"><b>(C)</b><span>Nodes 2 and 4 have 1 common neighbor</span></li><li data-k="D"><b>(D)</b><span>There are 4 edges leaving node 2</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>有向網路的相鄰矩陣中，<code>A[2, 4] = 1</code> 代表什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>Node 2 points to node 4</p></div><div class="why"><p class="sh">解析</p><p>\(A_{ij}=1\) 表示 \(i\to j\)，第 2 列第 4 欄就是節點 2 指向節點 4。
+- (A) 方向弄反了。
+- (C) 共同鄰居要另外算。
+- (D) 第 2 列的總和才是節點 2 的出度。</p></div></div></article></section></section><section class="sec" id="sT13-2" data-label="T13.2 密度與中心性"><h2><span class="num">T13.2</span>密度與中心性</h2><table>
+<thead>
+<tr>
+<th>層級</th>
+<th>指標</th>
+<th>問的問題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整個網路</td>
+<td>Density 密度</td>
+<td>連結有多密</td>
+</tr>
+<tr>
+<td>個別節點</td>
+<td>Degree 度數</td>
+<td>直接連了幾個節點</td>
+</tr>
+<tr>
+<td>個別節點</td>
+<td>Closeness 接近</td>
+<td>到其他節點有多近</td>
+</tr>
+<tr>
+<td>個別節點</td>
+<td>Betweenness 中介</td>
+<td>是不是在別人的最短路徑上，扮演橋梁</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sT13-2-1">密度</h3>
+\[D=\frac{m}{n(n-1)}\]
+<p>\(n\) 是節點數、\(m\) 是實際存在的有向邊數。\(n(n-1)\) 是有向網路「所有可能的邊」：每個節點都可以指向其他 \(n-1\) 個節點。無向網路的可能邊數是 \(n(n-1)/2\)。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">edge_density</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.3333</code></pre>
+<p>數字從哪來：\(n=4\)，可能的邊 \(4\times3=12\) 條，實際 4 條，\(D=4/12\approx0.333\)。</p>
+<h3 id="sT13-2-2">度數中心性</h3>
+<ul>
+<li><strong>入度</strong>（in-degree）：有幾條邊指向這個節點。</li>
+<li><strong>出度</strong>（out-degree）：這個節點指向幾個節點。</li>
+</ul>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">degree</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"in"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D 
+## 0 1 2 1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">degree</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"out"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D 
+## 2 1 1 0</code></pre>
+<p>C 的入度 2（A → C、B → C）；A 的出度 2（A → B、A → C）。出度高代表它主動連到很多節點，入度高代表很多節點連向它（例如被很多人追蹤）。</p>
+<h3 id="sT13-2-3">接近中心性與中介中心性</h3>
+<p><strong>接近中心性</strong>看一個節點到其他節點有多近：最短距離加起來越小，接近中心性越高，igraph 算的是 \(\dfrac{1}{\text{到其他節點的最短距離總和}}\)。<strong>中介中心性</strong>數一個節點出現在多少對節點的最短路徑上，數值高代表它是不同節點之間的橋梁。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">distances</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"out"</span><span class="p">)</span><span class="w">       </span><span class="c1"># 最短距離；Inf 表示走不到</span>
+</code></pre></div>
+<pre class="out"><code>##     A   B   C D
+## A   0   1   1 2
+## B Inf   0   1 2
+## C Inf Inf   0 1
+## D Inf Inf Inf 0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">closeness</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"out"</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##      A      B      C      D 
+## 0.2500 0.3333 1.0000    NaN</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">betweenness</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">directed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D 
+## 0 0 2 0</code></pre>
+<p>數字從哪來：</p>
+<ul>
+<li>A 往外走：到 B 1 步、到 C 1 步、到 D 2 步（A → C → D），總和 4，closeness \(=1/4=0.25\)。</li>
+<li>C 只走得到 D（1 步），closeness \(=1/1=1\)；D 沒有往外的邊，算不出來（NaN）。</li>
+<li>C 的 betweenness 是 2：A 到 D、B 到 D 的最短路徑都經過 C；其他節點不在任何人的路徑中間，都是 0。</li>
+</ul>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">有向網路的 closeness 只算「走得到」的節點</strong><p>igraph 計算 closeness 時只加總走得到的節點，所以 C 只連到 D 一個節點，分數反而最高（1）。網路不是每個點都互相走得到時，closeness 要小心解讀，也可以改用 <code>mode = &quot;all&quot;</code>（忽略方向）或 <code>harmonic_centrality()</code>。</p></div><section class="cc" id="cc-sT13-2"><h3 class="cc-h">練習題：T13.2 密度與中心性</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT13-2-1" data-label="T13.2 密度與中心性 Q1"><div class="q-meta"><h4><a href="#q-sT13-2-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">兩個三角形與一座橋</span></div><p class="q-hint">（HINT：<code>graph_from_literal(A-B, A-C, …)</code> 可以直接寫無向邊；再算 <code>degree()</code>、<code>betweenness()</code>、<code>closeness()</code>）</p><div class="q-text"><p>建立無向網路：A、B、C 互相相連，D、E、F 互相相連，C 和 D 之間有一條邊。哪個節點的中介中心性最高？為什麼？</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">g2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">graph_from_literal</span><span class="p">(</span><span class="n">A</span><span class="o">-</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="o">-</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="o">-</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="o">-</span><span class="n">D</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">-</span><span class="n">E</span><span class="p">,</span><span class="w"> </span><span class="n">D</span><span class="o">-</span><span class="bp">F</span><span class="p">,</span><span class="w"> </span><span class="n">E</span><span class="o">-</span><span class="bp">F</span><span class="p">)</span>
+<span class="nf">degree</span><span class="p">(</span><span class="n">g2</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D E F 
+## 2 2 3 3 2 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">betweenness</span><span class="p">(</span><span class="n">g2</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D E F 
+## 0 0 6 6 0 0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="nf">closeness</span><span class="p">(</span><span class="n">g2</span><span class="p">),</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##     A     B     C     D     E     F 
+## 0.100 0.100 0.143 0.143 0.100 0.100</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">edge_density</span><span class="p">(</span><span class="n">g2</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.4667</code></pre></div><div class="why"><p class="sh">解析</p><p>C 和 D 的 betweenness 都是 6。數字從哪來：左邊 A、B 兩個點要到右邊 D、E、F 三個點，共 \(2\times3=6\) 對，每一條最短路徑都要經過 C（同理右邊的 E、F 到左邊的 A、B、C 都要經過 D）。C、D 就是兩群之間的橋。</p>
+<p>closeness：C 到 A、B、D 各 1 步，到 E、F 各 2 步，總和 7，\(1/7\approx0.143\)；A 到 B、C 各 1 步、D 2 步、E 和 F 各 3 步，總和 10，\(1/10=0.1\)。</p>
+<p>密度：無向網路可能的邊是 \(6\times5/2=15\) 條，實際 7 條，\(7/15\approx0.467\)。</p></div></div></article><article class="q" id="q-sT13-2-2" data-key="C" data-label="T13.2 密度與中心性 Q2"><div class="q-meta"><h4><a href="#q-sT13-2-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">哪個指標看橋梁</span></div><p class="q-hint">（HINT：「橋梁」的意思是別人要互相聯絡時都得經過它）</p><div class="q-text"><p>Which centrality measure best identifies a node that acts as a bridge between two groups?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>In-degree</span></li><li data-k="B"><b>(B)</b><span>Out-degree</span></li><li data-k="C"><b>(C)</b><span>Betweenness</span></li><li data-k="D"><b>(D)</b><span>Graph density</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>哪一個中心性最能找出連接兩群的橋梁節點？</p></div><div class="ans"><strong>答案 (C)</strong><p>Betweenness</p></div><div class="why"><p class="sh">解析</p><p>中介中心性數的就是「有多少最短路徑經過它」。
+- (A)(B) 只看直接連了幾條邊；橋梁節點的度數不一定高。
+- (D) 密度是整個網路的指標，不是單一節點。</p></div></div></article></section></section><section class="sec" id="sT13-3" data-label="T13.3 社群偵測"><h2><span class="num">T13.3</span>社群偵測</h2><p>社群偵測找出網路中<strong>彼此連結比較密</strong>的節點群組：同一社群內連結多、不同社群之間連結少。Louvain 方法反覆把節點移到能讓<strong>模組度</strong>（modularity）增加最多的社群；模組度越高，分群結構越明顯。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">g_undirected</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">as_undirected</span><span class="p">(</span><span class="n">g</span><span class="p">)</span><span class="w">          </span><span class="c1"># Louvain 只能用在無向網路</span>
+<span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span><span class="w">                            </span><span class="c1"># Louvain 有隨機性</span>
+<span class="n">community</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">cluster_louvain</span><span class="p">(</span><span class="n">g_undirected</span><span class="p">)</span>
+<span class="nf">membership</span><span class="p">(</span><span class="n">community</span><span class="p">)</span><span class="w">                     </span><span class="c1"># 每個節點屬於哪個社群</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D 
+## 1 1 2 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">length</span><span class="p">(</span><span class="n">community</span><span class="p">)</span><span class="w">                         </span><span class="c1"># 社群個數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">modularity</span><span class="p">(</span><span class="n">community</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">community</span><span class="p">,</span><span class="w"> </span><span class="n">g_undirected</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta13-unnamed-chunk-11-1.png" target="_blank"><img src="assets/fig/ta13-unnamed-chunk-11-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">as.undirected() 改名了</strong><p>助教程式寫 <code>as.undirected(g)</code>。igraph 2.0 以後改名為 <code>as_undirected()</code>，舊名字還能用，但會出現「deprecated」的警告。</p></div>
+<p>讀結果：4 個節點的小網路被分成 {A, B} 和 {C, D}，但模組度是 0，代表這樣分並沒有比隨機分好——網路太小、太密，其實沒有社群結構。換成 T13.2 練習裡的「兩個三角形」就不一樣了：</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">cm2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">cluster_louvain</span><span class="p">(</span><span class="n">g2</span><span class="p">)</span>
+<span class="nf">membership</span><span class="p">(</span><span class="n">cm2</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## A B C D E F 
+## 1 1 1 2 2 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="nf">modularity</span><span class="p">(</span><span class="n">cm2</span><span class="p">),</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.357</code></pre>
+<p>兩個三角形各自成一個社群，模組度約 0.357，分群結構明顯。</p><section class="cc" id="cc-sT13-3"><h3 class="cc-h">練習題：T13.3 社群偵測</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT13-3-1" data-label="T13.3 社群偵測 Q1"><div class="q-meta"><h4><a href="#q-sT13-3-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">依社群上色</span></div><p class="q-hint">（HINT：<code>membership()</code> 回傳每個節點的社群編號，直接當 <code>vertex.color</code> 用）</p><div class="q-text"><p>把 <code>g2</code> 依 Louvain 的社群結果上色畫圖，並把中介中心性最高的節點畫大一點。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">g2</span><span class="p">,</span>
+<span class="w">     </span><span class="n">vertex.color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">membership</span><span class="p">(</span><span class="n">cm2</span><span class="p">),</span>
+<span class="w">     </span><span class="n">vertex.size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">15</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nf">betweenness</span><span class="p">(</span><span class="n">g2</span><span class="p">),</span>
+<span class="w">     </span><span class="n">vertex.label.color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"black"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta13-unnamed-chunk-13-1.png" target="_blank"><img src="assets/fig/ta13-unnamed-chunk-13-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure></div><div class="why"><p class="sh">解析</p><p><code>vertex.size</code> 也可以放一個向量，讓每個節點大小不同：betweenness 0 的節點大小 15，C、D 是 \(15+3\times6=33\)。顏色和大小一起看，就能同時看到「有哪些社群」和「誰是橋」。</p></div></div></article><article class="q" id="q-sT13-3-2" data-key="B" data-label="T13.3 社群偵測 Q2"><div class="q-meta"><h4><a href="#q-sT13-3-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">模組度</span></div><p class="q-hint">（HINT：模組度比較的是「社群內的連結」和「隨機情況下的期望」）</p><div class="q-text"><p>A community partition has modularity close to 0. What does this suggest?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>The communities are extremely well separated</span></li><li data-k="B"><b>(B)</b><span>The partition is no better than a random one</span></li><li data-k="C"><b>(C)</b><span>The network must be directed</span></li><li data-k="D"><b>(D)</b><span>Every node is in its own community</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>一個社群分法的模組度接近 0，代表什麼？</p></div><div class="ans"><strong>答案 (B)</strong><p>The partition is no better than a random one</p></div><div class="why"><p class="sh">解析</p><p>模組度衡量社群內的連結比隨機期望多了多少，接近 0 表示分群沒有比隨機好。
+- (A) 分得清楚時模組度高（例如 0.3 以上）。
+- (C) 模組度和有向無向無關。
+- (D) 每個節點自成一群時模組度通常是負的，不一定是 0。</p></div></div></article></section></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ta12.html"><small>← 上一週</small>助教課 第 12 週（11/26）　中文文字探勘</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=31bec97d"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>

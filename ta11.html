@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助教課 第 11 週（11/19） 維度縮減：PCA 與 SPCA｜商業分析：R</title>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('notes:theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=7041bb5d">
+
+</head><body data-page="ta11" data-mode="ta" data-course="ba" data-key="ba">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar"><a class="brand" href="index.html" aria-label="商業分析：R｜課程筆記首頁"><span>商業分析：R</span><span class="sub">｜課程筆記</span></a>
+<div class="pickers"><nav class="mode" aria-label="切換課程、作業或助教課"><a href="ch01.html" data-mode="course">課程</a><a href="hw01.html" data-mode="hw">作業</a><a href="ta03.html" data-mode="ta" class=on>助教課</a></nav><label for="unitSelect">選擇週次</label><select id="unitSelect" aria-label="選擇週次"><option value="ta03.html">助教課 第 3 週（9/24）　R 基本運算、rep、缺失值與 iris</option><option value="ta05.html">助教課 第 5 週（10/8）　dplyr、tidyr 與 ggplot2</option><option value="ta07.html">助教課 第 7 週（10/22）　函數、流程控制、迴圈與 apply</option><option value="ta09.html">助教課 第 9 週（11/5）　迴歸、GLM、訓練／測試與 bootstrap</option><option value="ta10.html">助教課 第 10 週（11/12）　機器學習：分群與分類</option><option value="ta11.html" selected>助教課 第 11 週（11/19）　維度縮減：PCA 與 SPCA</option><option value="ta12.html">助教課 第 12 週（11/26）　中文文字探勘</option><option value="ta13.html">助教課 第 13 週（12/3）　社群網路分析</option></select></div></header>
+<main class="wrap" id="main"><nav class="crumbs" aria-label="目前位置"><a href="index.html">首頁</a><span class="sep">›</span><span>助教課</span><span class="sep">›</span><span>助教課 第 11 週（11/19）</span></nav><header class="ch-head"><p class=eyebrow>助教課 第 11 週（11/19）</p><h1>維度縮減：PCA 與 SPCA</h1><p class="ch-meta"><span>4 節</span><span>練習題 7 題</span><span>閱讀約 16 分鐘</span></p><details class="ch-toc"><summary>本頁目錄（4 節）</summary><ol><li><a href="#sT11-1"><span>T11.1</span>維度縮減：為什麼、怎麼做</a></li><li><a href="#sT11-2"><span>T11.2</span>PCA：找變異最大的方向</a></li><li><a href="#sT11-3"><span>T11.3</span>決定保留幾個主成分</a></li><li><a href="#sT11-4"><span>T11.4</span>讀負荷量、畫圖與 SPCA</a></li></ol></details></header>
+<div class="ch-intro"><p>這一頁整理第 11 週助教課（11/19），對應<a class="xref" href="ch11.html">第 11 章</a>「維度縮減」。助教用 iris 的四個數值變數示範 PCA 的完整流程：執行 <code>prcomp()</code>、看解釋變異比例決定保留幾個主成分、讀<span class="gl" tabindex="0" role="button" data-g="負荷量">負荷量</span>、畫圖，最後用 SPCA 讓主成分更好解釋。</p></div><section class="sec" id="sT11-1" data-label="T11.1 維度縮減：為什麼、怎麼做"><h2><span class="num">T11.1</span>維度縮減：為什麼、怎麼做</h2><p>維度縮減把很多個變數轉成少數幾個特徵，目的是：</p>
+<ul>
+<li>避免<span class="gl" tabindex="0" role="button" data-g="過度配適">過度配適</span>（overfitting），改善模型表現。</li>
+<li>減少計算時間與儲存空間。</li>
+<li>保留有用的資訊、拿掉不必要的變數。</li>
+<li>投影到二、三維，方便畫圖。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>特徵選取 Feature selection</th>
+<th>特徵萃取 Feature extraction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>做法</td>
+<td>從原始變數中挑出一部分</td>
+<td>把原始變數組合成新變數</td>
+</tr>
+<tr>
+<td>變數定義</td>
+<td>不變</td>
+<td>新特徵是原始變數的<span class="gl" tabindex="0" role="button" data-g="函數">函數</span></td>
+</tr>
+<tr>
+<td>例子</td>
+<td>20 個變數挑 5 個</td>
+<td>20 個變數轉成 3 個主成分</td>
+</tr>
+</tbody>
+</table>
+<p>PCA 屬於特徵萃取。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PCA</th>
+<th>LDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>學習類型</td>
+<td>非監督式</td>
+<td>監督式</td>
+</tr>
+<tr>
+<td>需要類別標籤 Y</td>
+<td>不需要</td>
+<td>需要</td>
+</tr>
+<tr>
+<td>找的方向</td>
+<td>整體變異最大的方向</td>
+<td>最能區分各組的方向</td>
+</tr>
+</tbody>
+</table>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">PCA 的限制</strong><ul>
+<li>只做線性轉換，複雜的非線性結構不一定看得出來。</li>
+<li>不適合直接放<span class="gl" tabindex="0" role="button" data-g="類別變數">類別變數</span>。</li>
+<li>每個主成分是很多變數的組合，解釋起來可能不容易（T11.4 的 SPCA 就是為了這個）。</li>
+<li>變異最大的方向不一定是最能區分類別的方向。</li>
+</ul></div><section class="cc" id="cc-sT11-1"><h3 class="cc-h">練習題：T11.1 維度縮減：為什麼、怎麼做</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT11-1-1" data-key="B" data-label="T11.1 維度縮減：為什麼、怎麼做 Q1"><div class="q-meta"><h4><a href="#q-sT11-1-1">Q1</a></h4><span class="q-kind">選擇｜易</span><span class="q-title">選取還是萃取</span></div><p class="q-hint">（HINT：看新特徵是不是「原本就有的變數」）</p><div class="q-text"><p>A model uses 3 principal components computed from 20 original variables. This is an example of:</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Feature selection</span></li><li data-k="B"><b>(B)</b><span>Feature extraction</span></li><li data-k="C"><b>(C)</b><span>Supervised learning</span></li><li data-k="D"><b>(D)</b><span>Data imputation</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>用 20 個原始變數算出 3 個主成分來建模，屬於哪一種？</p></div><div class="ans"><strong>答案 (B)</strong><p>Feature extraction</p></div><div class="why"><p class="sh">解析</p><p>主成分是原始變數的線性組合，是新做出來的特徵。
+- (A) 特徵選取是直接挑原始變數。
+- (C) PCA 不用 Y，是非監督式。
+- (D) 填補缺失值和這裡無關。</p></div></div></article></section></section><section class="sec" id="sT11-2" data-label="T11.2 PCA：找變異最大的方向"><h2><span class="num">T11.2</span>PCA：找變異最大的方向</h2><p>每個主成分是原始變數的線性組合，係數的平方和等於 1：</p>
+\[PC_i=\phi_{1i}X_1+\phi_{2i}X_2+\cdots+\phi_{pi}X_p\]
+\[\sum_{j=1}^{p}\phi_{ji}^2=1\]
+<ul>
+<li>PC1 是資料變異最大的方向；PC2 在和 PC1 垂直的方向裡找剩下變異最大的，依此類推。</li>
+<li>主成分彼此正交，所以樣本的主成分分數彼此不相關。</li>
+<li>依解釋的變異由大到小排列：\(\text{Var}(PC_1)\ge\text{Var}(PC_2)\ge\cdots\)。前幾個若已經解釋大部分變異，就能用比較少的維度表示資料。</li>
+</ul>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">iris</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">4</span><span class="p">]</span>
+<span class="n">pca</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">prcomp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">scale.</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<span class="nf">summary</span><span class="p">(</span><span class="n">pca</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## Importance of components:
+##                         PC1   PC2    PC3     PC4
+## Standard deviation     1.71 0.956 0.3831 0.14393
+## Proportion of Variance 0.73 0.229 0.0367 0.00518
+## Cumulative Proportion  0.73 0.958 0.9948 1.00000</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">rotation</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">   </span><span class="c1"># 負荷量（loadings）</span>
+</code></pre></div>
+<pre class="out"><code>##                 PC1    PC2    PC3    PC4
+## Sepal.Length  0.521 -0.377  0.720  0.261
+## Sepal.Width  -0.269 -0.923 -0.244 -0.124
+## Petal.Length  0.580 -0.024 -0.142 -0.801
+## Petal.Width   0.565 -0.067 -0.634  0.524</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">head</span><span class="p">(</span><span class="nf">round</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">),</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w"> </span><span class="c1"># 分數（scores）</span>
+</code></pre></div>
+<pre class="out"><code>##         PC1    PC2    PC3   PC4
+## [1,] -2.257 -0.478  0.127 0.024
+## [2,] -2.074  0.672  0.234 0.103
+## [3,] -2.356  0.341 -0.044 0.028</code></pre>
+<table>
+<thead>
+<tr>
+<th><span class="gl" tabindex="0" role="button" data-g="引數">引數</span>或輸出</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>center = TRUE</code></td>
+<td>每個變數先減掉平均</td>
+</tr>
+<tr>
+<td><code>scale. = TRUE</code></td>
+<td>再除以<span class="gl" tabindex="0" role="button" data-g="標準差">標準差</span>，讓四個變數尺度一致（注意 <code>scale.</code> 後面有一個點）</td>
+</tr>
+<tr>
+<td><code>pca$sdev</code></td>
+<td>各主成分的標準差；平方是<span class="gl" tabindex="0" role="button" data-g="變異數">變異數</span>（<span class="gl" tabindex="0" role="button" data-g="特徵值">特徵值</span>）</td>
+</tr>
+<tr>
+<td><code>pca$rotation</code></td>
+<td>負荷量：每個原始變數在主成分裡的係數</td>
+</tr>
+<tr>
+<td><code>pca$x</code></td>
+<td>分數：每筆資料在新座標系的位置</td>
+</tr>
+<tr>
+<td><code>summary(pca)</code></td>
+<td>標準差、解釋變異比例、累積比例</td>
+</tr>
+</tbody>
+</table>
+<p>數字從哪來：第 1 朵的 PC1 分數 −2.257，是把它的四個<span class="gl" tabindex="0" role="button" data-g="標準化">標準化</span>值乘上 PC1 的負荷量再相加：\(0.521\,z_1-0.269\,z_2+0.580\,z_3+0.565\,z_4\)（\(z\) 是標準化後的值）。</p><section class="cc" id="cc-sT11-2"><h3 class="cc-h">練習題：T11.2 PCA：找變異最大的方向</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT11-2-1" data-label="T11.2 PCA：找變異最大的方向 Q1"><div class="q-meta"><h4><a href="#q-sT11-2-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">驗算一個分數</span></div><p class="q-hint">（HINT：<code>scale(x)</code> 得到標準化後的矩陣，第 1 列和 <code>pca$rotation[, 1]</code> 對應相乘再 <code>sum()</code>）</p><div class="q-text"><p>用 <code>scale()</code> 和負荷量，自己算出第 1 朵的 PC1 分數，和 <code>pca$x[1, 1]</code> 比較。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">z</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">z</span><span class="p">[</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>## Sepal.Length  Sepal.Width Petal.Length  Petal.Width 
+##      -0.8977       1.0156      -1.3358      -1.3111</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pca</span><span class="o">$</span><span class="n">rotation</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="p">])</span>
+</code></pre></div>
+<pre class="out"><code>## [1] -2.257</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">pca</span><span class="o">$</span><span class="n">x</span><span class="p">[</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>##    PC1 
+## -2.257</code></pre></div><div class="why"><p class="sh">解析</p><p>分數 ＝ 標準化資料 × 負荷量。整個矩陣一次算就是 <code>z %*% pca$rotation</code>，結果就是 <code>pca$x</code>。</p></div></div></article><article class="q" id="q-sT11-2-2" data-key="B" data-label="T11.2 PCA：找變異最大的方向 Q2"><div class="q-meta"><h4><a href="#q-sT11-2-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">scale. = TRUE</span></div><p class="q-hint">（HINT：變數單位不同時，變異數大的變數會主導 PCA）</p><div class="q-text"><p>Why is <code>scale. = TRUE</code> usually recommended in <code>prcomp()</code>?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>It removes the need to center the variables</span></li><li data-k="B"><b>(B)</b><span>It keeps variables with large variances from dominating the components</span></li><li data-k="C"><b>(C)</b><span>It makes the number of components smaller than the number of variables</span></li><li data-k="D"><b>(D)</b><span>It converts categorical variables into numbers automatically</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>為什麼 <code>prcomp()</code> 通常要設 <code>scale. = TRUE</code>？</p></div><div class="ans"><strong>答案 (B)</strong><p>It keeps variables with large variances from dominating the components</p></div><div class="why"><p class="sh">解析</p><p>PCA 找變異最大的方向，沒標準化時變異數大的變數（例如以元計價的收入）會主導前幾個主成分。
+- (A) 標準化本來就包含置中。
+- (C) 主成分個數不受影響。
+- (D) PCA 不處理類別變數。</p></div></div></article></section></section><section class="sec" id="sT11-3" data-label="T11.3 決定保留幾個主成分"><h2><span class="num">T11.3</span>決定保留幾個主成分</h2><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">eigenvalues</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">pca</span><span class="o">$</span><span class="n">sdev</span><span class="o">^</span><span class="m">2</span><span class="w">                  </span><span class="c1"># 特徵值（各主成分的變異數）</span>
+<span class="n">pve</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">eigenvalues</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">)</span><span class="w">      </span><span class="c1"># 解釋變異比例 PVE</span>
+<span class="n">cum_pve</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">cumsum</span><span class="p">(</span><span class="n">pve</span><span class="p">)</span><span class="w">                     </span><span class="c1"># 累積比例</span>
+<span class="nf">round</span><span class="p">(</span><span class="nf">rbind</span><span class="p">(</span><span class="n">eigenvalues</span><span class="p">,</span><span class="w"> </span><span class="n">pve</span><span class="p">,</span><span class="w"> </span><span class="n">cum_pve</span><span class="p">),</span><span class="w"> </span><span class="m">4</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##               [,1]   [,2]   [,3]   [,4]
+## eigenvalues 2.9185 0.9140 0.1468 0.0207
+## pve         0.7296 0.2285 0.0367 0.0052
+## cum_pve     0.7296 0.9581 0.9948 1.0000</code></pre>
+<p>數字從哪來：標準化後每個變數的變異數都是 1，四個加起來是 4，所以特徵值的總和是 4。PC1 的 PVE \(=2.9185\div4\approx0.730\)；前兩個累積 \(0.730+0.229=0.958\)。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">par</span><span class="p">(</span><span class="n">mfrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">))</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">pve</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="n">xlab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Principal Component"</span><span class="p">,</span><span class="w"> </span><span class="n">ylab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Proportion of Variance"</span><span class="p">)</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">cum_pve</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="n">ylim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">),</span>
+<span class="w">     </span><span class="n">xlab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Number of Components"</span><span class="p">,</span><span class="w"> </span><span class="n">ylab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Cumulative Proportion"</span><span class="p">)</span>
+<span class="nf">abline</span><span class="p">(</span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0.8</span><span class="p">,</span><span class="w"> </span><span class="n">lty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"red"</span><span class="p">)</span><span class="w">   </span><span class="c1"># 參考線：累積 80%</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta11-unnamed-chunk-4-1.png" target="_blank"><img src="assets/fig/ta11-unnamed-chunk-4-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code runnable"><button class="copy" type="button" aria-label="複製程式碼">複製</button><button class="run" type="button" aria-label="在網頁上執行這段程式">▶ 執行</button><span class="lang">R</span><pre><code><span class="nf">par</span><span class="p">(</span><span class="n">mfrow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">c</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">1</span><span class="p">))</span>
+</code></pre></div>
+<p>三個常用的判斷方式，要一起看：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>怎麼看</th>
+<th>iris 的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="gl" tabindex="0" role="button" data-g="陡坡圖">陡坡圖</span>（scree plot）</td>
+<td>曲線的轉折點（elbow）</td>
+<td>PC2 之後明顯變平</td>
+</tr>
+<tr>
+<td>累積解釋比例</td>
+<td>達到 80% 左右</td>
+<td>前 2 個達 95.8%</td>
+</tr>
+<tr>
+<td>Kaiser 準則</td>
+<td>標準化後保留特徵值 &gt; 1 的</td>
+<td>只有 PC1（2.92）；PC2 是 0.91</td>
+</tr>
+</tbody>
+</table>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">plot</span><span class="p">(</span><span class="n">pca</span><span class="p">,</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"line"</span><span class="p">,</span><span class="w"> </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Scree plot"</span><span class="p">)</span><span class="w">   </span><span class="c1"># 縱軸是特徵值</span>
+<span class="nf">abline</span><span class="p">(</span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"blue"</span><span class="p">,</span><span class="w"> </span><span class="n">lty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w">              </span><span class="c1"># Kaiser 準則的參考線</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta11-unnamed-chunk-5-1.png" target="_blank"><img src="assets/fig/ta11-unnamed-chunk-5-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p>Kaiser 準則的道理：標準化後每個原始變數的變異數是 1，特徵值大於 1 代表這個主成分解釋的變異比「一個原始變數」還多。它只是參考，不能單獨決定：iris 的 PC2 特徵值 0.91 只差一點點，卻多解釋了 22.9% 的變異。</p><section class="cc" id="cc-sT11-3"><h3 class="cc-h">練習題：T11.3 決定保留幾個主成分</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT11-3-1" data-label="T11.3 決定保留幾個主成分 Q1"><div class="q-meta"><h4><a href="#q-sT11-3-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">mtcars 要保留幾個</span></div><p class="q-hint">（HINT：<code>prcomp(mtcars, scale. = TRUE)</code>，特徵值是 <code>sdev^2</code>；找 <code>cumsum(pve)</code> 第一次超過 0.8 的位置可以用 <code>which(… &gt;= 0.8)[1]</code>）</p><div class="q-text"><p>對 mtcars 的 11 個變數做標準化 PCA。依 Kaiser 準則要保留幾個主成分？累積比例到 80% 要幾個？</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">p2</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">prcomp</span><span class="p">(</span><span class="n">mtcars</span><span class="p">,</span><span class="w"> </span><span class="n">center</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">scale.</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<span class="n">ev</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="n">p2</span><span class="o">$</span><span class="n">sdev</span><span class="o">^</span><span class="m">2</span>
+<span class="nf">round</span><span class="p">(</span><span class="n">ev</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##  [1] 6.608 2.650 0.627 0.270 0.223 0.212 0.135 0.123 0.077 0.052 0.022</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="n">ev</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">1</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">which</span><span class="p">(</span><span class="nf">cumsum</span><span class="p">(</span><span class="n">ev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">ev</span><span class="p">))</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">0.8</span><span class="p">)[</span><span class="m">1</span><span class="p">]</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2</code></pre></div><div class="why"><p class="sh">解析</p><p>11 個變數標準化後特徵值總和是 11。特徵值大於 1 的有 2 個；前 2 個的累積比例約 84%，已經超過 80%，兩個準則都建議保留 2 個。</p></div></div></article><article class="q" id="q-sT11-3-2" data-key="A" data-label="T11.3 決定保留幾個主成分 Q2"><div class="q-meta"><h4><a href="#q-sT11-3-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">Kaiser 準則</span></div><p class="q-hint">（HINT：標準化後，一個原始變數的變異數是多少？）</p><div class="q-text"><p>Under the Kaiser criterion (with standardized variables), which components are kept?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Components whose eigenvalue is greater than 1</span></li><li data-k="B"><b>(B)</b><span>Components whose loadings are all positive</span></li><li data-k="C"><b>(C)</b><span>Components that explain at least 50% of the variance each</span></li><li data-k="D"><b>(D)</b><span>Only the first component, regardless of eigenvalues</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>Kaiser 準則（變數已標準化）保留哪些主成分？</p></div><div class="ans"><strong>答案 (A)</strong><p>Components whose eigenvalue is greater than 1</p></div><div class="why"><p class="sh">解析</p><p>特徵值大於 1 表示這個主成分解釋的變異比單一個標準化變數還多。
+- (B) 負荷量的正負和保留與否無關。
+- (C) 沒有這個規則。
+- (D) 不是固定只留一個。</p></div></div></article></section></section><section class="sec" id="sT11-4" data-label="T11.4 讀負荷量、畫圖與 SPCA"><h2><span class="num">T11.4</span>讀負荷量、畫圖與 SPCA</h2><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">rotation</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">2</span><span class="p">],</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##                 PC1    PC2
+## Sepal.Length  0.521 -0.377
+## Sepal.Width  -0.269 -0.923
+## Petal.Length  0.580 -0.024
+## Petal.Width   0.565 -0.067</code></pre>
+<ul>
+<li><strong>絕對值越大</strong>：這個變數和這個主成分的關係越明顯。</li>
+<li><strong>正負號</strong>：方向。同號的變數一起變大或變小。</li>
+</ul>
+<p>讀 iris：PC1 裡花萼長、花瓣長、花瓣寬都是 0.52 到 0.58 的正值，花萼寬是 −0.27，所以 PC1 大致是「花的整體大小」；PC2 幾乎只有花萼寬（−0.923），代表「花萼寬窄」。主成分的正負號整個翻過來也是同一個解，不同軟體可能給相反的號。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">plot</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">x</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">2</span><span class="p">],</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">as.integer</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">),</span><span class="w"> </span><span class="n">pch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">19</span><span class="p">,</span>
+<span class="w">     </span><span class="n">xlab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PC1"</span><span class="p">,</span><span class="w"> </span><span class="n">ylab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PC2"</span><span class="p">,</span><span class="w"> </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PCA of Iris Dataset"</span><span class="p">)</span>
+<span class="nf">legend</span><span class="p">(</span><span class="s">"topright"</span><span class="p">,</span><span class="w"> </span><span class="n">legend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">levels</span><span class="p">(</span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">),</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">pch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">19</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta11-unnamed-chunk-8-1.png" target="_blank"><img src="assets/fig/ta11-unnamed-chunk-8-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<p>Species 只是拿來上色，<strong>沒有參與 PCA 計算</strong>，PCA 仍然是非監督式。圖上 setosa 在 PC1 的左邊自成一團，另外兩種部分重疊。</p>
+<p><strong>依分群結果上色</strong>（講義的 Optional）：先用<span class="gl" tabindex="0" role="button" data-g="階層式分群">階層式分群</span>切成 3 群，再看各群在主成分平面的位置。分群結果不等於真實品種。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="n">x_scaled</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">scale</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">hc</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">hclust</span><span class="p">(</span><span class="nf">dist</span><span class="p">(</span><span class="n">x_scaled</span><span class="p">))</span>
+<span class="n">cluster</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">factor</span><span class="p">(</span><span class="nf">cutree</span><span class="p">(</span><span class="n">hc</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">))</span>
+<span class="nf">plot</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">x</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">2</span><span class="p">],</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">as.integer</span><span class="p">(</span><span class="n">cluster</span><span class="p">),</span><span class="w"> </span><span class="n">pch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">19</span><span class="p">,</span>
+<span class="w">     </span><span class="n">xlab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PC1"</span><span class="p">,</span><span class="w"> </span><span class="n">ylab</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PC2"</span><span class="p">,</span><span class="w"> </span><span class="n">main</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"PCA colored by Clusters"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="rfig"><a href="assets/fig/ta11-unnamed-chunk-9-1.png" target="_blank"><img src="assets/fig/ta11-unnamed-chunk-9-1.png" alt="R 程式產生的圖" loading="lazy"></a></figure>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">table</span><span class="p">(</span><span class="n">cluster</span><span class="p">,</span><span class="w"> </span><span class="n">iris</span><span class="o">$</span><span class="n">Species</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##        
+## cluster setosa versicolor virginica
+##       1     49          0         0
+##       2      1         21         2
+##       3      0         29        48</code></pre>
+<h3 id="sT11-4-1">SPCA：讓負荷量變稀疏</h3>
+<p>一般 PCA 的每個主成分幾乎用到所有變數，變數一多就很難解釋。<strong>SPCA</strong>（sparse PCA）在計算主成分時加上限制，讓部分負荷量變成 0，每個主成分只由少數變數組成。它不是先刪變數，而是在建立主成分時限制非零負荷量的數量。</p>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">library</span><span class="p">(</span><span class="n">nsprcomp</span><span class="p">)</span>
+<span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">spca</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">nscumcomp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ncomp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w">   </span><span class="c1"># 算 2 個主成分</span>
+<span class="w">                  </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">4</span><span class="p">,</span><span class="w">          </span><span class="c1"># 兩個主成分合計最多 4 個非零負荷量</span>
+<span class="w">                  </span><span class="n">nneg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w">    </span><span class="c1"># 負荷量都不能是負的</span>
+<span class="w">                  </span><span class="n">scale.</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<span class="nf">round</span><span class="p">(</span><span class="n">spca</span><span class="o">$</span><span class="n">rotation</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##                PC1 PC2
+## Sepal.Length 0.559   0
+## Sepal.Width  0.000   1
+## Petal.Length 0.592   0
+## Petal.Width  0.581   0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="n">spca</span><span class="o">$</span><span class="n">rotation</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w">           </span><span class="c1"># 非零負荷量的總數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 4</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">colSums</span><span class="p">(</span><span class="n">spca</span><span class="o">$</span><span class="n">rotation</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w">       </span><span class="c1"># 每個主成分各有幾個</span>
+</code></pre></div>
+<pre class="out"><code>## PC1 PC2 
+##   3   1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="n">spca</span><span class="o">$</span><span class="n">sdev</span><span class="o">^</span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">             </span><span class="c1"># 兩個主成分的變異數</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 2.77 1.00</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">cbind</span><span class="p">(</span><span class="n">PCA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">round</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">rotation</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">2</span><span class="p">],</span><span class="w"> </span><span class="m">3</span><span class="p">),</span><span class="w"> </span><span class="n">SPCA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">round</span><span class="p">(</span><span class="n">spca</span><span class="o">$</span><span class="n">rotation</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">))</span>
+</code></pre></div>
+<pre class="out"><code>##                 PC1    PC2   PC1 PC2
+## Sepal.Length  0.521 -0.377 0.559   0
+## Sepal.Width  -0.269 -0.923 0.000   1
+## Petal.Length  0.580 -0.024 0.592   0
+## Petal.Width   0.565 -0.067 0.581   0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">sum</span><span class="p">(</span><span class="n">pca</span><span class="o">$</span><span class="n">rotation</span><span class="p">[,</span><span class="w"> </span><span class="m">1</span><span class="o">:</span><span class="m">2</span><span class="p">]</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="m">0</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 8</code></pre>
+<p>讀結果：SPCA 的 PC1 只用花萼長、花瓣長、花瓣寬（都約 0.56～0.59），PC2 只用花萼寬，非零負荷量從 PCA 的 8 個減到 4 個，意思和 PCA 一樣，但一眼就看得出每個主成分在講什麼。</p>
+<div class="box warn"><span class="tag">常見錯誤</span><strong class="bt">summary(spca) 的比例怎麼看</strong><p><code>summary(spca)</code> 的 Proportion of Variance 是 0.7347 和 0.2653，加起來剛好 1，因為它只拿「這兩個主成分的變異數」當分母（\(2.770+1.000=3.770\)）。要和 PCA 比，應該除以總變異 4：PC1 約 \(2.770\div4\approx69.2\%\)、PC2 \(1\div4=25\%\)，合計約 94.2%，比 PCA 前兩個的 95.8% 少一點——這就是換取「好解釋」付出的代價。</p></div><section class="cc" id="cc-sT11-4"><h3 class="cc-h">練習題：T11.4 讀負荷量、畫圖與 SPCA</h3><p class="cc-note">助教課的題目與延伸練習。先自己在 RStudio 寫寫看，卡住再看題目上方的 HINT，最後按「顯示解答」對答案。</p><article class="q" id="q-sT11-4-1" data-label="T11.4 讀負荷量、畫圖與 SPCA Q1"><div class="q-meta"><h4><a href="#q-sT11-4-1">Q1</a></h4><span class="q-kind">寫程式｜中</span><span class="q-title">只允許 3 個非零負荷量</span></div><p class="q-hint">（HINT：把 <code>k = 4</code> 改成 <code>k = 3</code>，其他照舊；用 <code>colSums(… != 0)</code> 看分配）</p><div class="q-text"><p>把 SPCA 的 <code>k</code> 改成 3，看兩個主成分各用了哪些變數，和總變異的比例。</p></div><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="ans"><strong>答案</strong><div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">set.seed</span><span class="p">(</span><span class="m">2026</span><span class="p">)</span>
+<span class="n">spca3</span><span class="w"> </span><span class="o">&lt;-</span><span class="w"> </span><span class="nf">nscumcomp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">ncomp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="n">nneg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">scale.</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">TRUE</span><span class="p">)</span>
+<span class="nf">round</span><span class="p">(</span><span class="n">spca3</span><span class="o">$</span><span class="n">rotation</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>##                PC1 PC2
+## Sepal.Length 0.000   1
+## Sepal.Width  0.000   0
+## Petal.Length 0.707   0
+## Petal.Width  0.707   0</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">colSums</span><span class="p">(</span><span class="n">spca3</span><span class="o">$</span><span class="n">rotation</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="m">0</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## PC1 PC2 
+##   2   1</code></pre>
+<div class="code"><button class="copy" type="button" aria-label="複製程式碼">複製</button><span class="lang">R</span><pre><code><span class="nf">round</span><span class="p">(</span><span class="n">spca3</span><span class="o">$</span><span class="n">sdev</span><span class="o">^</span><span class="m">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">4</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
+</code></pre></div>
+<pre class="out"><code>## [1] 0.491 0.250</code></pre></div><div class="why"><p class="sh">解析</p><p>非零負荷量的上限越小，主成分越精簡，但能解釋的變異也越少。<code>k</code> 是解釋性與資訊量之間的取捨，要看分析目的決定。</p></div></div></article><article class="q" id="q-sT11-4-2" data-key="A" data-label="T11.4 讀負荷量、畫圖與 SPCA Q2"><div class="q-meta"><h4><a href="#q-sT11-4-2">Q2</a></h4><span class="q-kind">選擇｜中</span><span class="q-title">負荷量的意思</span></div><p class="q-hint">（HINT：看絕對值大小，以及哪些變數同號）</p><div class="q-text"><p>PC1 loadings are Sepal.Length 0.52, Sepal.Width −0.27, Petal.Length 0.58, Petal.Width 0.57. What does a high PC1 score mean?</p></div><ol class="opts"><li data-k="A"><b>(A)</b><span>Large sepal length and large petal length and width</span></li><li data-k="B"><b>(B)</b><span>Wide sepals but short petals</span></li><li data-k="C"><b>(C)</b><span>Small values on all four variables</span></li><li data-k="D"><b>(D)</b><span>PC1 cannot be interpreted at all from the loadings alone</span></li></ol><button class="toggle" type="button" aria-expanded="false">顯示解答</button><div class="sol" hidden><div class="zh"><p class="sh">中文題意</p><p>PC1 的負荷量如上，PC1 分數高代表什麼？</p></div><div class="ans"><strong>答案 (A)</strong><p>Large sepal length and large petal length and width</p></div><div class="why"><p class="sh">解析</p><p>三個長度、寬度變數的負荷量是大的正值，分數高代表這三個都大，也就是花比較大；花萼寬的負荷量是負的且較小，影響有限。
+- (B) 方向相反，而且花萼寬的權重小。
+- (C) 是分數很低的情況。
+- (D) 負荷量正是用來解釋主成分的。</p></div></div></article></section></section>
+<nav class="pager" aria-label="上一頁與下一頁"><a class="prev" href="ta10.html"><small>← 上一週</small>助教課 第 10 週（11/12）　機器學習：分群與分類</a><a class="next" href="ta12.html"><small>下一週 →</small>助教課 第 12 週（11/26）　中文文字探勘</a></nav></main>
+<footer class="site-foot"><span>商業分析：R｜課程筆記</span></footer>
+<script src="assets/katex/katex.min.js"></script><script src="assets/katex/auto-render.min.js"></script>
+<script src="assets/search.js?v=31bec97d"></script>
+<script src="assets/glossary.js?v=ed8c7487"></script>
+<script src="assets/site.js?v=484e1572"></script>
+</body></html>

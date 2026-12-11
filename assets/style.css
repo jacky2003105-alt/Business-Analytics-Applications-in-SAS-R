@@ -478,3 +478,8 @@ mark.hl.hl-flash{animation:hlflash 1.6s ease 2}
 .q-retry{height:28px;padding:0 10px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;font:600 12.5px var(--font);cursor:pointer}
 .q-mc:not(.answered) .opts::before{content:"點選一個選項作答";display:block;font-size:12.5px;color:var(--text-3);margin:-2px 0 2px}
 @media print{.q-fb,.q-retry{display:none!important}.q-mc .opts::before{display:none}}
+
+/* ---------- 練習題的 HINT（2026/12/11） ---------- */
+.q-hint{margin:0 0 10px;padding:7px 12px;border-left:3px solid var(--teal);background:var(--teal-soft);border-radius:0 8px 8px 0;color:var(--text-2);font-size:15px;line-height:1.7}
+.q-hint code{font-size:.92em}
+@media print{.q-hint{background:none}}
