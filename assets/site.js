@@ -80,6 +80,7 @@ function normA(t){return String(t).toLowerCase().replace(/[`'"“”‘’\s]/g,
 function checkAns(q){var inp=$('input.q-input',q),out=$('.q-check',q);if(!inp||!out)return;var v=inp.value.trim();
  if(!v){out.textContent='';out.className='q-check';return;}
  var toks=[];try{toks=JSON.parse(inp.getAttribute('data-ans')||'[]');}catch(e){}
+ if(!toks.length){out.textContent='';out.className='q-check';return;}
  var mine=v.split(/[;；,，、\s]+|與|和/).map(normA).filter(Boolean),ok=toks.length&&toks.every(function(t){var n=normA(t);return mine.some(function(m){return m===n||m===n.replace(/\(.*\)$/,'');});});
  out.textContent=ok?'✓ 和參考答案一致':'和參考答案不同，請對照下面的答案';out.className='q-check '+(ok?'ok':'no');}
 qs.forEach(function(q){var inp=$('.q-input',q);if(!inp)return;var k=KEY+':ans:'+PAGE+'#'+q.id,v=ls(k);if(v)inp.value=v;

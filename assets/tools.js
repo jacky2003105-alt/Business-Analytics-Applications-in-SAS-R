@@ -20,7 +20,7 @@ if(app&&window.QBANK){
  function saveW(){ls(KEY+':weak',JSON.stringify(Object.keys(weak)));}
  function saveD(){ls(KEY+':qdone',JSON.stringify(done));}
  function inPool(q){var k=qk(q);return !done[k]||weak[k];}
- var kinds=[],levels=['易','中','難'],PRESET={old:{'選擇':3,'填空':9,'簡答':3,'寫程式':3},new:{'選擇':10,'寫程式':2}};
+ var SRC0='章節觀念題',SRCORD=['課後練習','回家作業','助教課','考古題型','總複習模擬','進階挑戰','章節觀念題'],srcs=SRCORD.filter(function(k){return ALL.some(function(q){return (q.src||SRC0)===k;});}),kinds=[],levels=['易','中','難'],PRESET={old:{'選擇':3,'填空':9,'簡答':3,'寫程式':3},new:{'選擇':10,'寫程式':2}};
  function counts(){var c={},any=false;$$('#exKind input').forEach(function(i){var v=parseInt(i.value,10);if(v>0){c[i.getAttribute('data-k')]=v;any=true;}});return any?c:PRESET.old;}ALL.forEach(function(q){if(kinds.indexOf(q.kind)<0)kinds.push(q.kind);});
  var setup=function(){
   var hist=J(KEY+':exams',[]);
@@ -35,7 +35,7 @@ if(app&&window.QBANK){
    '<div class="ex-row"><div class="ex-label">題型與題數</div><div class="ex-chips ex-counts" id="exKind">'+kinds.map(function(k){return '<label class="chip ex-cnt"><span>'+esc(k)+'</span><input type="number" min="0" max="60" step="1" inputmode="numeric" data-k="'+k+'" placeholder="'+(PRESET.old[k]||0)+'"><small id="exHave-'+k+'"></small></label>';}).join('')+'</div>'+
     '<div class="ex-mini"><button type="button" data-p="old">考古題編排</button><button type="button" data-p="new">今年期末考編排</button><button type="button" data-p="clear">清空</button></div>'+
     '<p class="ex-note">每種題型各出幾題，可以只填一種（例如只填「寫程式 5」就只出寫程式題）；全部空白時照考古題的編排：選擇 3、填空 9、簡答 3、寫程式 3，共 18 題。「今年期末考編排」是複習清單的選擇 10、寫程式 2。</p></div>'+
-   '<div class="ex-row"><div class="ex-label">難度</div><div class="ex-chips" id="exLv">'+levels.map(function(k){return '<label class="chip"><input type="checkbox" value="'+k+'" checked><span>'+k+'</span></label>';}).join('')+'</div></div>'+
+   '<div class="ex-row"><div class="ex-label">題目來源</div><div class="ex-chips" id="exSrc">'+srcs.map(function(k){var n=ALL.filter(function(q){return (q.src||SRC0)===k&&inPool(q);}).length;return '<label class="chip"><input type="checkbox" value="'+k+'" checked><span>'+esc(k)+'<small>'+n+' 題</small></span></label>';}).join('')+'</div>'+'<div class="ex-mini"><button type="button" data-s="all">全選</button><button type="button" data-s="課後練習">只出課後練習</button><button type="button" data-s="回家作業">只出作業</button><button type="button" data-s="助教課">只出助教課</button></div>'+'<p class="ex-note">課後練習＝老師講義每章最後的練習（題目上方有 HINT）；回家作業＝五份作業與作業改編的考試型題目；助教課＝助教課的練習；總複習模擬、進階挑戰在「期末總複習」頁；章節觀念題＝各章的 Concept Check。</p></div>'+'<div class="ex-row"><div class="ex-label">難度</div><div class="ex-chips" id="exLv">'+levels.map(function(k){return '<label class="chip"><input type="checkbox" value="'+k+'" checked><span>'+k+'</span></label>';}).join('')+'</div></div>'+
    '<div class="ex-row"><div class="ex-label">範圍</div><div class="ex-chips">'+
     '<label class="chip"><input type="radio" name="exScope" value="pool" checked><span>題庫裡的題目（不含已移出）</span></label>'+
     '<label class="chip"><input type="radio" name="exScope" value="weak"><span>只出標記「不熟」的題目</span></label>'+
@@ -44,8 +44,8 @@ if(app&&window.QBANK){
    (hist.length?'<section class="sec"><h2>最近的測驗</h2><table class="ex-hist"><thead><tr><th>時間</th><th>範圍</th><th>得分</th></tr></thead><tbody>'+
      hist.slice(0,10).map(function(h){return '<tr><td>'+esc(h.t)+'</td><td>'+esc(h.r)+'</td><td>'+h.s+' / '+h.n+'（'+Math.round(h.s/h.n*100)+'%）</td></tr>';}).join('')+'</tbody></table></section>':'');
   function pool(){var cs=$$('#exCh input:checked').map(function(i){return i.value;}),
-    lv=$$('#exLv input:checked').map(function(i){return i.value;}),sc=$('input[name=exScope]:checked').value;
-   return ALL.filter(function(q){return cs.indexOf(q.p)>=0&&lv.indexOf(q.level)>=0&&(sc==='all'||(sc==='weak'?weak[qk(q)]:inPool(q)));});}
+    lv=$$('#exLv input:checked').map(function(i){return i.value;}),ss=$$('#exSrc input:checked').map(function(i){return i.value;}),sc=$('input[name=exScope]:checked').value;
+   return ALL.filter(function(q){return cs.indexOf(q.p)>=0&&lv.indexOf(q.level)>=0&&ss.indexOf(q.src||SRC0)>=0&&(sc==='all'||(sc==='weak'?weak[qk(q)]:inPool(q)));});}
   function upd(){var P=pool(),c=counts(),want=0,get=0,msg=[];
    kinds.forEach(function(k){var have=P.filter(function(q){return q.kind===k;}).length,w=c[k]||0;$('#exHave-'+k).textContent='可抽 '+have;want+=w;get+=Math.min(w,have);if(w>have)msg.push(k+'只有 '+have+' 題');});
    $('#exAvail').textContent=get?('這次會出 '+get+' 題（'+kinds.filter(function(k){return c[k];}).map(function(k){return k+' '+Math.min(c[k],P.filter(function(q){return q.kind===k;}).length);}).join('、')+'）'+(msg.length?'；'+msg.join('、')+'，題數不夠':'')+'。'):'沒有符合條件的題目：換個範圍、題型，或按上面的「重設題庫」把移出的題目放回。';
@@ -53,6 +53,7 @@ if(app&&window.QBANK){
   app.onchange=upd;app.oninput=upd;
   $$('.ex-mini button[data-p]',app).forEach(function(b){b.onclick=function(){var pr=PRESET[b.getAttribute('data-p')]||{};$$('#exKind input').forEach(function(i){var v=pr[i.getAttribute('data-k')];i.value=v?v:'';});upd();};});
   $$('.ex-mini button[data-a]',app).forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-a');$$('#exCh input').forEach(function(i){i.checked=a==='all'||(a==='rv'&&i.value==='rv');});upd();};});
+  $$('.ex-mini button[data-s]',app).forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-s');$$('#exSrc input').forEach(function(i){i.checked=a==='all'||i.value===a;});upd();};});
   var rs=$('#exReset');if(rs)rs.onclick=function(){done={};saveD();setup();};
   upd();
   $('#exStart').onclick=function(){var all=pool(),c=counts(),p=[];
