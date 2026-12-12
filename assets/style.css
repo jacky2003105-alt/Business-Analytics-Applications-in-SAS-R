@@ -509,3 +509,23 @@ mark.hl.hl-flash{animation:hlflash 1.6s ease 2}
 .ex-cnt small{color:var(--text-3);font-size:12px}
 .ex-note{font-size:13px;color:var(--text-2);margin:6px 0 0}
 .sec a.cta{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+
+/* ---------- 詳解底下的「函數複習」 ---------- */
+.q-fn{margin-top:1rem;padding:.8rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.q-fn .q-fn-note{font-size:.85em;color:var(--text-3);margin:.2rem 0 .6rem}
+.q-fn dl{margin:0}
+.q-fn dt{font-weight:600;margin-top:.7rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.q-fn dt:first-child{margin-top:0}
+.q-fn .q-fn-pkg{font-weight:400;font-size:.78em;color:var(--text-3);border:1px solid var(--line);border-radius:999px;padding:0 .45rem}
+.q-fn dd{margin:.2rem 0 0 0}
+.q-fn dd p{margin:.2rem 0}
+.q-fn code{overflow-wrap:anywhere;word-break:break-all;white-space:normal}
+.q-fn ul{margin:.2rem 0 .4rem;padding-left:1.2rem}
+.q-fn li{margin:.15rem 0}
+.q-fn-ex{border-left:2px solid var(--line);padding-left:.6rem;margin:.35rem 0}
+.q-fn-none{color:var(--text-3);font-size:.9em}
+.sol table{display:block;overflow-x:auto;max-width:100%}
+.q-fn li{overflow-wrap:anywhere}
+.sol .steps{padding:6px 14px 2px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;margin-top:12px}
+.sol .steps ol{margin:.3rem 0 .5rem;padding-left:1.3rem}
+.sol .similar{padding:6px 14px 2px;background:var(--teal-soft);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;margin-top:12px}
