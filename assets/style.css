@@ -372,6 +372,17 @@ a.card:hover{border-color:var(--accent);box-shadow:var(--shadow-2);transform:tra
 .gl-filter{width:100%;height:42px;margin:4px 0 6px;padding:0 14px;font:inherit;font-size:15px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text)}
 @media(max-width:760px){.gl-row{grid-template-columns:1fr}}
 @media print{.gl{text-decoration:none}.gl-pop{display:none!important}}
+/* 考前一頁：函數與題目連結 */
+.kpop{text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;border-radius:4px}
+.kpop.fnk{cursor:help;white-space:nowrap}
+.kpop.fnk code{color:var(--accent);font-weight:600}
+.kpop:hover,.kpop:focus{background:var(--accent-soft);outline:none}
+.kp-pop .kp-w{font-size:13.5px;color:var(--text-2)}
+.kp-pop .kp-w code{white-space:normal;word-break:break-word}
+.kp-pop .kp-args{margin:2px 0 8px;padding-left:18px;font-size:13.5px;color:var(--text-2)}
+.kp-pop .kp-args li{margin:2px 0}
+.kp-pop code{font-size:12.5px}
+@media print{.kpop{text-decoration:none}}
 
 /* ---------- 14. 畫重點與筆記 ---------- */
 mark.hl{color:inherit;padding:1px 0;border-radius:3px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}

@@ -198,6 +198,34 @@ highlight();window.addEventListener('hashchange',highlight);
  document.addEventListener('keydown',function(e){if(e.key==='Escape')pop.hidden=true;});
  var f=$('.gl-filter');if(f)f.addEventListener('input',function(){var q=f.value.trim().toLowerCase();$$('.gl-row').forEach(function(r){r.hidden=q&&r.textContent.toLowerCase().indexOf(q)<0;});});
 })();
+/* ---------- 考前一頁：函數與題目連結，滑過（手機點一下）跳出說明，再點「前往」 ---------- */
+(function(){var els=$$('.kpop');if(!els.length)return;var F=window.KEYFN||{};
+ var pop=document.createElement('div');pop.className='gl-pop kp-pop';pop.hidden=true;pop.setAttribute('role','tooltip');B.appendChild(pop);var cur=null,hideT=null;
+ function add(tag,txt,cls){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;pop.appendChild(e);return e;}
+ function show(el){clearTimeout(hideT);cur=el;pop.innerHTML='';var href=el.getAttribute('href'),lab='';
+  var fn=el.getAttribute('data-fn');
+  if(fn){var d=F[fn];if(!d)return;add('b',fn.charAt(0)==='%'?fn:fn+'()');add('small',d.p);add('p',d.u);
+   var w=add('p','寫法：','kp-w');var c=document.createElement('code');c.textContent=d.w;w.appendChild(c);
+   var ks=Object.keys(d.a||{});if(ks.length||d.dot){var ul=document.createElement('ul');ul.className='kp-args';
+    ks.slice(0,6).forEach(function(k){var li=document.createElement('li');var cc=document.createElement('code');cc.textContent=k;li.appendChild(cc);li.appendChild(document.createTextNode('：'+d.a[k]));ul.appendChild(li);});
+    if(d.dot){var li=document.createElement('li');li.textContent='沒寫名字的值：'+d.dot;ul.appendChild(li);}pop.appendChild(ul);}
+   lab=d.l?('詳見 '+d.l+' →'):'前往說明這個函數的地方 →';}
+  else{add('p',el.getAttribute('data-tip'));lab='前往：'+el.textContent+' →';}
+  if(href){var a=add('a',lab);a.href=href;}
+  pop.hidden=false;
+  var r=el.getBoundingClientRect(),wd=pop.offsetWidth,x=Math.min(Math.max(12,r.left+window.scrollX),window.scrollX+document.documentElement.clientWidth-wd-12);
+  var y=r.bottom+window.scrollY+8;if(r.bottom+pop.offsetHeight+16>window.innerHeight&&r.top>pop.offsetHeight+80)y=r.top+window.scrollY-pop.offsetHeight-8;
+  pop.style.left=x+'px';pop.style.top=y+'px';}
+ function hide(){hideT=setTimeout(function(){pop.hidden=true;cur=null;},200);}
+ var hover=window.matchMedia&&matchMedia('(hover:hover)').matches;
+ els.forEach(function(el){if(hover){el.addEventListener('mouseenter',function(){show(el)});el.addEventListener('mouseleave',hide);}
+  if(hover){el.addEventListener('focus',function(){show(el)});el.addEventListener('blur',hide);}   /* 觸控：focus 會比 click 先到，不能先開 */
+  el.addEventListener('click',function(e){e.stopPropagation();if(hover&&el.getAttribute('href'))return;   /* 桌機：直接前往 */
+   if(cur===el&&!pop.hidden){if(el.getAttribute('href'))return;pop.hidden=true;cur=null;}else{e.preventDefault();show(el);}});});   /* 手機：第一下看說明，第二下前往 */
+ pop.addEventListener('mouseenter',function(){clearTimeout(hideT)});pop.addEventListener('mouseleave',hide);
+ document.addEventListener('click',function(e){if(!e.target.closest('.kp-pop'))pop.hidden=true;});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')pop.hidden=true;});
+})();
 /* ---------- 畫重點與筆記（只存在這台裝置；彙整在 notes.html） ---------- */
 (function(){if(!/^(ch|hw)/.test(PAGE))return;
  var HK=KEY+':hl';function all(){try{return JSON.parse(ls(HK)||'[]');}catch(e){return [];}}function save(a){ls(HK,JSON.stringify(a));}
