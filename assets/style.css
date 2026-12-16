@@ -540,3 +540,22 @@ mark.hl.hl-flash{animation:hlflash 1.6s ease 2}
 .sol .steps{padding:6px 14px 2px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;margin-top:12px}
 .sol .steps ol{margin:.3rem 0 .5rem;padding-left:1.3rem}
 .sol .similar{padding:6px 14px 2px;background:var(--teal-soft);border-left:4px solid var(--teal);border-radius:0 8px 8px 0;margin-top:12px}
+
+/* 考前一頁：例題解答、逐行解說 */
+details.box.ans{--c:var(--purple);--s:var(--purple-soft)}
+details.box.ans>summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none}
+details.box.ans>summary::-webkit-details-marker{display:none}
+details.box.ans>summary::after{content:"▸";margin-left:6px;color:var(--c)}
+details.box.ans[open]>summary::after{content:"▾"}
+details.lines{margin:-6px 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel,transparent)}
+details.lines>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:14.5px;color:var(--accent)}
+ol.ln{margin:0;padding:0 14px 10px 36px}
+ol.ln>li{margin:0;padding:10px 0;border-top:1px dashed var(--line)}
+ol.ln>li::marker{color:var(--text-3,#888);font-size:13px}
+pre.ln-code{margin:0 0 6px;padding:8px 12px;border:1px solid var(--code-line);border-radius:8px;background:var(--code-bg);font-size:13.5px;line-height:1.6;overflow-x:auto;white-space:pre}
+p.ln-say{margin:0 0 6px;font-size:14.5px;line-height:1.75}
+.ln-out pre.out{margin:2px 0 6px;padding:8px 12px;border-top:1px solid var(--code-line);border-radius:8px;font-size:12.5px;line-height:1.5;max-height:320px;overflow:auto}
+.ln-lab{font-size:12.5px;font-weight:700;color:var(--text-2);margin-top:2px}
+.ln-lab.ln-none{font-weight:400;color:var(--text-3,#888)}
+.ln-lab.ln-err{color:var(--bad)}
+@media (max-width:600px){ol.ln{padding:0 8px 8px 26px}}
