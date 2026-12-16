@@ -374,7 +374,7 @@ a.card:hover{border-color:var(--accent);box-shadow:var(--shadow-2);transform:tra
 @media print{.gl{text-decoration:none}.gl-pop{display:none!important}}
 /* 考前一頁：函數與題目連結 */
 .kpop{text-decoration:underline dotted color-mix(in srgb,var(--accent) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;border-radius:4px}
-.kpop.fnk{cursor:help;white-space:nowrap}
+.kpop.fnk{cursor:help}
 .kpop.fnk code{color:var(--accent);font-weight:600}
 .kpop:hover,.kpop:focus{background:var(--accent-soft);outline:none}
 .kp-pop .kp-w{font-size:13.5px;color:var(--text-2)}

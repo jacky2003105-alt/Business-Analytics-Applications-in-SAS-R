@@ -209,7 +209,7 @@ highlight();window.addEventListener('hashchange',highlight);
    var ks=Object.keys(d.a||{});if(ks.length||d.dot){var ul=document.createElement('ul');ul.className='kp-args';
     ks.slice(0,6).forEach(function(k){var li=document.createElement('li');var cc=document.createElement('code');cc.textContent=k;li.appendChild(cc);li.appendChild(document.createTextNode('：'+d.a[k]));ul.appendChild(li);});
     if(d.dot){var li=document.createElement('li');li.textContent='沒寫名字的值：'+d.dot;ul.appendChild(li);}pop.appendChild(ul);}
-   lab=d.l?('詳見 '+d.l+' →'):'前往說明這個函數的地方 →';}
+   var L=el.getAttribute('data-l');lab=L?('詳見 '+L+' →'):'前往說明這個函數的地方 →';}
   else{add('p',el.getAttribute('data-tip'));lab='前往：'+el.textContent+' →';}
   if(href){var a=add('a',lab);a.href=href;}
   pop.hidden=false;
